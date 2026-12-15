@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document ID | EV-MGT-001 |
-| Version | 0.5.0 |
+| Version | 0.5.1 |
 | Status | Current |
 | Last updated | 2026-12-15 |
 
@@ -19,8 +19,8 @@ Project-level status across phases.
 
 | Item | Status |
 |---|---|
-| **Phase** | M0.7 — Blender setup and automated 3D asset pipeline (Prompt 06) |
-| **State** | ✅ Prompt 06 pipeline in the repo (§3.6) — **conditionally complete**: Studio 3D-Importer calibration and any upload need the owner (no upload was authorised). ⏸ Stopped after Prompt 06; Prompt 07 not started |
+| **Phase** | M0.7 — Blender pipeline + Roblox import acceptance (Prompts 06, 06.1) |
+| **State** | ✅ Prompt 06.1 (§3.7): static FBX import **accepted**; skinned and animation import through the 3D Importer **not yet verified** (owner imports needed); exported rig and clips verified in the Roblox engine without upload. ⏸ Stopped after Prompt 06.1; Prompt 07 not started |
 | Phase 1 | ✅ Complete (design docs); corrections applied in Phase 2 (see §5.1) |
 | Gameplay code | ✅ Vertical slice: Coins, personal egg spawns, single hatch (3 starters), equip + follower, Grow/Burn/Soak on P-01, reward once, Leaf Swirl aura, HUD and guided goals. **Not implemented:** evolution, quests, essence, batch hatching, other zones, monetization |
 | Technical infrastructure | ✅ Rojo project, pinned toolchain (Rokit), bootstrap & lifecycle, logging, environment, typed contracts, readiness handshake, persistence primitives (in-memory), content data + validator, Lune tests, CI workflow |
@@ -31,7 +31,8 @@ Project-level status across phases.
 | Refinement and QA (Prompt 04) | ✅ 2026-12-15 — §3.4 (bypass sealed, hatch/HUD/sign/egg fixes, 200 tests). ⏳ Multiplayer: owner checklist §3.4.6 |
 | Art direction and design system (Prompt 05) | ✅ 2026-12-15 — §3.5 (brand, tokens, components, 26 screens/sheets, concept art, production docs, prototype A–E). ⚠ Figma not created (blocker in FIGMA_HANDOFF §1) |
 | Blender pipeline (Prompt 06) | ✅ 2026-12-15 — §3.6 (Blender 5.3.0, `evtool.py`, validator, 3 prototype assets, AssetResolver, CI step). ⏳ 3D Importer calibration + uploads: owner ([ROBLOX_ASSET_IMPORT §4](../08-art-production/ROBLOX_ASSET_IMPORT.md#4-calibration-procedure-owner)) |
-| Next milestone | Owner review of Prompt 05 (D-051 … D-061) and Prompt 06 (D-062 … D-071) → owner calibration import of DEV-CAL-001 → approve Blender milestone B-1 / Prompt 07. **Do not start without approval** |
+| Roblox import acceptance (Prompt 06.1) | ⚠ Partial 2026-12-15 — §3.7. ⏳ Owner imports: MeadowEgg.fbx, Sproutling.fbx (+ Idle/Walk), optional EVCalibration.glb ([ROBLOX_ASSET_IMPORT §6.1](../08-art-production/ROBLOX_ASSET_IMPORT.md)) |
+| Next milestone | Owner imports from §6.1 → agent measures and records them → owner review of D-051 … D-075 → Prompt 07. **Do not start without approval** |
 
 ### 3.1 Studio runtime verification (Prompt 02.1) — 2026-12-15
 
@@ -287,6 +288,31 @@ Record date, Studio version and pass/fail per row here. Until then multiplayer a
 - mobile testing;
 - controller testing;
 - 12-player performance.
+
+### 3.7 Roblox asset import and pipeline acceptance (Prompt 06.1) — 2026-12-15
+
+Evidence: [ROBLOX_ASSET_IMPORT §2.1, §5](../08-art-production/ROBLOX_ASSET_IMPORT.md). Decisions D-072 … D-075.
+
+| Area | Result | How |
+|---|---|---|
+| Owner's `EVCalibration.fbx` import | ✅ 4 × 3 × 2, mast +X, arrow −Z, cap up, base pivot, anchored, outward normals, atlas texture | Measured in Studio, and vertices read back from the uploaded mesh |
+| Verified settings | Front / Top / Stud / 1 | Recorded in D-072 and the manifest `roblox.localImport` |
+| GLB (calibration, egg, Sproutling) | ✅ Sizes and facing in engine; ⏳ importer not run | EditableMesh rebuild, no upload |
+| Sproutling rig and clips in Roblox | ✅ 10 bones, skinning, Idle 2.0 s / Walk 1.0 s in an `Animator`, bone-attached cosmetic follows | EditableMesh bones + `RegisterAnimationClip`, no upload |
+| Gameplay with Imported templates | ✅ fallback, egg look and collection, hatch reveal, equip, follow, ability, aura, reset; Idle on the follower via harness | Playtest; manifest flag temporarily flipped and reverted |
+| Persistence | ✅ The owner's import survives save and reopen (cloud ids); EditableMesh models do not | `save_place` → `close_place` → `open_place` |
+
+**Findings for Prompt 07:**
+- the HatchPanel viewport crops the taller imported egg;
+- the game does not play creature animations;
+- the aura orbit ignores `Root.Aura`;
+- `Model:GetBoundingBox` overstates the height of runtime-built models.
+
+**Not verified:**
+- 3D Importer handling of GLB, a two-mesh static FBX, a skinned FBX, and FBX animations;
+- uploaded Animation assets.
+
+The agent uploaded nothing. The importer-created ids (mesh `116643674730221`, image `131330768730271`) were read from your import. The calibration model was moved to `ServerStorage.EggVerseDev`. The place was saved locally and not published.
 
 ## 4. Phase 1 deliverables
 

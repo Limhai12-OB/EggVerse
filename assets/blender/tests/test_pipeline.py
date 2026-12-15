@@ -87,6 +87,15 @@ class ManifestTests(unittest.TestCase):
         m["roblox"].update({"uploadedBy": "owner", "uploadedOn": "2026-12-15"})
         self.assertNotIn("roblox.provenance", codes(MF.validate_manifest(m)))
 
+    def test_importer_mesh_and_texture_ids(self):
+        m = load("EGG-MEADOW")
+        m["roblox"]["meshAssetIds"] = {"SM_MeadowEgg_Shell": "rbxassetid://1"}
+        self.assertIn("roblox.id", codes(MF.validate_manifest(m)))
+        m["roblox"]["meshAssetIds"] = {"SM_MeadowEgg_Shell": "1234567890"}
+        self.assertIn("roblox.provenance", codes(MF.validate_manifest(m)))
+        cal = load("DEV-CAL-001")  # recorded from the owner's 3D Importer run (Prompt 06.1)
+        self.assertFalse({"roblox.id", "roblox.provenance"} & codes(MF.validate_manifest(cal)))
+
     def test_approval_needs_owner(self):
         m = load("EGG-MEADOW")
         m["status"]["production"] = "approved"

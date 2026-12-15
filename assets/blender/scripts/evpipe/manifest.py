@@ -241,7 +241,16 @@ def validate_manifest(data: dict, root: str | None = None, check_files: bool = T
     for clip, val in (rb.get("animationAssetIds") or {}).items():
         if not isinstance(val, str) or not ROBLOX_ASSET_ID_RE.match(val):
             out.append(finding("error", "roblox.id", aid, f"roblox.animationAssetIds.{clip} must be a numeric string"))
-    has_ids = rb.get("modelAssetId") or rb.get("animationAssetIds")
+    for group in ("meshAssetIds", "textureAssetIds"):
+        for part, val in (rb.get(group) or {}).items():
+            if not isinstance(val, str) or not ROBLOX_ASSET_ID_RE.match(val):
+                out.append(finding("error", "roblox.id", aid, f"roblox.{group}.{part} must be a numeric string"))
+    has_ids = (
+        rb.get("modelAssetId")
+        or rb.get("animationAssetIds")
+        or rb.get("meshAssetIds")
+        or rb.get("textureAssetIds")
+    )
     if has_ids and not (rb.get("uploadedBy") and rb.get("uploadedOn")):
         out.append(finding("error", "roblox.provenance", aid, "uploaded asset ids need roblox.uploadedBy and roblox.uploadedOn"))
 

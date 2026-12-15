@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document ID | EV-ARC-010 |
-| Version | 0.1.0 |
+| Version | 0.1.1 |
 | Status | Draft — Pending Owner Review |
 | Last updated | 2026-12-15 |
 
@@ -80,6 +80,18 @@ The slice plays **Roblox built-in engine sounds** only (`rbxasset://sounds/…`,
 ### 8.1 Blender production pipeline (Prompt 06)
 
 Source assets are generated, validated and exported by the headless pipeline in `assets/blender/`; see [ASSET_PIPELINE_BLENDER](../08-art-production/ASSET_PIPELINE_BLENDER.md). At runtime `src/client/Art/AssetResolver.luau` resolves Imported → procedural → placeholder for creatures **and eggs**. Manifest entries link to their Blender source with `pipelineId`, and `AssetManifest.ATTACHMENT_OFFSETS` is the single source of the Aura/Overhead/Mouth positions. All entries remain `Procedural` until the owner imports models.
+
+### 8.2 Import findings (Prompt 06.1, 2026-12-15)
+
+Details in [ROBLOX_ASSET_IMPORT §2.1 and §5](../08-art-production/ROBLOX_ASSET_IMPORT.md).
+
+- **Verified importer settings (FBX):** World Forward Front, World Up Top, Scale Unit Stud, Scale Factor 1. The calibration block arrived at 4 × 3 × 2 with the correct facing and a base pivot, so no runtime correction is needed.
+- **Imports are uploads.** Templates in `ReplicatedStorage.EggVerseAssets` reference cloud `rbxassetid://` meshes and textures owned by the uploader. They persist across save and reopen. There is no local-only mesh that persists; `EditableMesh` content is runtime-only and is used only for verification.
+- **The resolver contract held in a full playtest** with Imported templates (egg and skinned Sproutling): fallback warning, collection, hatch reveal, equip, follow at ×1.35, ability, aura, and character reset.
+- Known gaps for Prompt 07:
+  - the HatchPanel viewport framing crops the taller imported egg;
+  - creature animation playback (an `Animator` on the template's `AnimationController`) is not implemented;
+  - the aura orbit uses a hard-coded centre instead of `Root.Aura`.
 
 ## 9. Open questions
 

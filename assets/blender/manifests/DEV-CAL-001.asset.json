@@ -83,10 +83,35 @@
   ],
   "roblox": {
     "modelAssetId": null,
+    "meshAssetIds": {
+      "SM_EVCalibration": "116643674730221"
+    },
+    "textureAssetIds": {
+      "T_EVCalibration_Albedo": "131330768730271"
+    },
     "animationAssetIds": {},
-    "localImport": null,
-    "uploadedBy": null,
-    "uploadedOn": null
+    "localImport": {
+      "format": "fbx",
+      "date": "2026-12-15",
+      "tool": "Studio 3D Importer",
+      "settings": {
+        "rigType": "No Rig",
+        "worldForward": "Front",
+        "worldUp": "Top",
+        "scaleUnit": "Stud",
+        "scaleFactor": 1
+      },
+      "sizeStuds": [
+        4,
+        3,
+        2
+      ],
+      "triangles": 356,
+      "orientationOk": true,
+      "notes": "Ids read from the imported MeshPart (MeshId/TextureID) in Studio; assets created by the owner's import. GLB not imported."
+    },
+    "uploadedBy": "project owner (Studio 3D Importer)",
+    "uploadedOn": "2026-12-15"
   },
   "status": {
     "production": "prototype",

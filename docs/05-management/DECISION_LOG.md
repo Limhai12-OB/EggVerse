@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document ID | EV-MGT-002 |
-| Version | 0.2.0 |
+| Version | 0.2.1 |
 | Status | Draft — Pending Owner Review |
 | Last updated | 2026-12-15 |
 
@@ -126,6 +126,17 @@ Gameplay, economy, content values and the Studio world are unchanged. All `Asset
 | D-069 | 2026-12-15 | Internal per-category budgets (creature-small 2,000 tris / 512² / 20 bones …) kept separate from Roblox platform limits (20,000 tris/mesh, 1024², 4 influences) | Platform limits only | Mobile-friendly targets that can be tightened per asset | Proposed | catalog, validator |
 | D-070 | 2026-12-15 | `AssetResolver` shared by creatures **and eggs**; an imported egg keeps the procedural pivot (`Root.PivotOffset = heightStuds / 2`) | Change callers to a base pivot | Zero changes to EggController/HatchPanel; reversible by setting `source = "Procedural"` | Proposed | src/client/Art |
 | D-071 | 2026-12-15 | **No upload performed.** Studio import (3D Importer or Open Cloud) creates permanent assets and requires explicit owner authorization; the agent verified only with runtime EditableMesh (not saved) | Upload calibration assets via Open Cloud | Prompt 06 forbids unauthorised uploads | Accepted (constraint) | ROBLOX_ASSET_IMPORT |
+
+### 3.7 Prompt 06.1 — Roblox import acceptance (Proposed unless marked)
+
+| ID | Date | Decision | Alternatives considered | Reasoning | Status | Affects |
+|---|---|---|---|---|---|---|
+| D-072 | 2026-12-15 | Standard FBX import settings: Studio 3D Importer, World Forward **Front**, World Up **Top**, Scale Unit **Stud**, Scale Factor **1**; Blender export unchanged (D-064) | GLB as the primary format; per-asset rotation fixes in Studio | Verified on DEV-CAL-001: exact size, facing and base pivot from the owner's import | Accepted for static FBX (verified); skinned FBX pending | ROBLOX_ASSET_IMPORT §3 |
+| D-073 | 2026-12-15 | Manifests record importer-created ids as `roblox.meshAssetIds` / `textureAssetIds` (per mesh/texture), numeric strings with `uploadedBy` / `uploadedOn`, **read from the imported instances**; the validator enforces both | Only `modelAssetId`; keeping ids out of Git | The importer creates Mesh + Image assets, not a Model asset. Recording what exists (never invented) keeps provenance | Proposed | manifests, validator |
+| D-074 | 2026-12-15 | Shipping templates must be uploaded assets (owner-authorised imports). `EditableMesh` rebuilds are a **verification tool only** (not saved with the place) | Generating meshes at runtime from data modules | Verified by save and reopen: only `rbxassetid://` content persists; EditableMesh has runtime budgets | Proposed | AssetResolver, import process |
+| D-075 | 2026-12-15 | The owner's calibration import is kept in `ServerStorage.EggVerseDev.EVCalibration` (outside the playable world) as the import reference | Delete it | Cheap reference for later importer checks; not replicated to clients | Proposed | Studio place |
+
+D-071 update: the owner performed the first upload (EVCalibration via the 3D Importer). The agent still has made **no** upload.
 
 ## 4. Cross-references
 

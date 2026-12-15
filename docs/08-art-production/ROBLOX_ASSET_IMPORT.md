@@ -3,17 +3,18 @@
 | Field | Value |
 |---|---|
 | Document ID | EV-ART-012 |
-| Version | 0.1.0 |
-| Status | Active (Prompt 06). **No asset has been imported or uploaded.** |
+| Version | 0.2.0 |
+| Status | Active (Prompt 06.1). Owner imported `EVCalibration.fbx` with the 3D Importer (2026-12-15); everything else verified without upload. **Pipeline acceptance is partial** (§5.3) |
 | Last updated | 2026-12-15 |
 
 ## 1. Local Studio work vs cloud assets
 
 | Path | Creates a Roblox cloud asset? | Who | Status |
 |---|---|---|---|
-| Studio **File → Import 3D** (3D Importer) | **Yes**: meshes, textures and animations are uploaded to the owner's account when inserted | Owner, in Studio | Not done |
+| Studio **File → Import 3D** (3D Importer) | **Yes**: meshes, textures and animations are uploaded to the owner's account when inserted. Confirmed 2026-12-15: the calibration import created Mesh asset `116643674730221` and Image asset `131330768730271` (creator type User), read back from the MeshPart | Owner, in Studio | Calibration FBX done; GLB, egg, Sproutling and clips pending |
 | Open Cloud `POST /assets/v1/assets` via the Studio MCP `open_cloud_invoke` tool, then `insert_asset` | **Yes** (permanent; Open Cloud cannot delete assets) | Agent, **only** with explicit owner authorization, approved scopes (`asset:read`, `asset:write`) and creator account | Not done; not authorised |
-| `AssetService:CreateEditableMesh` + `CreateMeshPartAsync` in Studio | No (runtime-only content, not saved with the place) | Agent (used for verification) | Done 2026-12-15, then removed |
+| `AssetService:CreateEditableMesh` + `CreateMeshPartAsync` in Studio | No (runtime-only content, **not saved** with the place) | Agent (used for verification) | Done 2026-12-15 (Prompts 06 and 06.1), including bones, skin weights and clips; then removed |
+| `AnimationClipProvider:RegisterAnimationClip(KeyframeSequence)` | No (temporary id, this session only) | Agent (verification) | Done 2026-12-15 (Prompt 06.1) |
 | Rojo | No (code only; never models) | — | Unchanged |
 
 An agent must never upload, publish or insert assets without the owner saying so explicitly for that action. It also must not invent the resulting asset ids.
@@ -37,7 +38,38 @@ An agent must never upload, publish or insert assets without the owner saying so
   The procedural, missing and Root-less cases returned nil (fallback), each logging one warning. The temporary folder was deleted.
 - **Not verified:** the 3D Importer's handling of our FBX/GLB (unit scale, any automatic yaw, embedded texture, skinned mesh + bones, animation import). These need §4.
 
-## 3. Expected importer settings (to confirm in §4)
+### 2.1 Prompt 06.1 verification (2026-12-15)
+
+Method for everything that was not imported by the owner: the exported **GLB** files were parsed outside Studio and rebuilt in Studio with `EditableMesh` and the glTF → Roblox mapping `(x, y, z) → (−x, y, −z)`. This covered:
+
+- vertices, faces and atlas colours (sampled per face);
+- for the Sproutling, bones (`AddBone`), per-vertex skin weights (`SetVertexBones` / `SetVertexBoneWeights`), `Bone` instances under the MeshPart, and both clips converted to `KeyframeSequence`s and registered with `AnimationClipProvider`.
+
+This verifies **our exported data inside the Roblox engine**. It does **not** verify the 3D Importer's handling of those files. The temporary converter scripts were not committed, and the temporary modules were deleted.
+
+| Check | Result |
+|---|---|
+| Owner FBX import, measured in Studio (not the preview) | Model bbox **4 × 3 × 2**; MeshPart `Size` 4 × 3 × 2 with identity rotation; model pivot at the **bottom** (pivot Y = bbox centre − 1.5); `Anchored` true; 356 triangles / 714 vertices read back from the uploaded mesh; signed volume +8.0 (normals outward); atlas texture on `TextureID` (no SurfaceAppearance). Material Plastic, `DoubleSided` false |
+| Orientation, read from the uploaded mesh's vertices | Top region (cap) centre X = **+1.5**, so the mast is on **+X / RightVector**; arrow tip Z = **−0.85**, so it points **−Z / LookVector**; green cap on top; F face at the front, L glyph on −X (screenshots `FBXCalFront`, `FBXCalTop`, `WalkPose`) |
+| Pivot detail | `SM_EVCalibration.PivotOffset` carries a 90° X rotation (the Blender Z-up basis); the **Model** pivot is identity. AssetResolver uses `Root`, so this has no effect |
+| GLB geometry (all three assets) | Calibration 4 × 3 × 2 on the ground; Meadow Egg shell **1.683 × 2.200 × 1.686**, egg + sprout height 2.625; Sproutling **1.318 × 2.360 × 1.578**, base at Y = 0, faces −Z. Shown next to a default R15 avatar (5.18 studs tall) in `GLBLineupFront` |
+| Sproutling skeleton in Roblox | 10 bones, hierarchy Root → {Body → {Head → Sprout → Leaf_L/R, Tail_1 → Tail_2}, Foot_L, Foot_R}; ≤ 2 influences. Rotating `Head.Transform` 35° deforms only the head (`SkinBend2`) |
+| Clips in a Roblox `Animator` | `Sproutling_Idle` Length **2.0 s**, `Sproutling_Walk` **1.0 s**, both `Looped`; bone transforms sampled with `Animator:StepAnimations` follow the Blender keys (e.g. Walk: alternate feet lift 20°, body bob 0.117); the loop wraps at 1.0 s |
+| Cosmetic attachment on a bone | An attachment on the `Head` bone carrying a RigidConstraint flower moved 0.135 studs between Walk t = 0.5 and 0.75, so it follows the skinned head |
+
+## 3. Importer settings (verified for FBX by the owner's import)
+
+**Verified 2026-12-15 (EVCalibration.fbx, Studio 3D Importer):**
+
+| Setting | Value |
+|---|---|
+| Rig Type | No Rig (static); **use the rig option for the Sproutling** |
+| World Forward | **Front** |
+| World Up | **Top** |
+| Scale Unit | **Stud** |
+| Scale Factor | **1** |
+| Preview file dimensions | 4.00 × 3.00 × 2.00, 356 polygons, atlas colours visible |
+| Result | Correct size, orientation and pivot (§2.1); no rotation or rescale needed |
 
 From create.roblox.com (*Blender* and *Export settings*, read 2026-12-15):
 - 3D Importer: **World Forward = Front**, **World Up = Top**, **File Geometry → Scale Unit = Stud**.
@@ -67,10 +99,72 @@ If the size is 100× too large, use Scale Unit Stud (FBX) or switch to GLB. If t
 
 | Date | File | Size in Studio | Orientation | Texture | By |
 |---|---|---|---|---|---|
-| — | `EVCalibration.fbx` | pending owner import | pending | pending | — |
-| — | `EVCalibration.glb` | pending owner import | pending | pending | — |
+| 2026-12-15 | `EVCalibration.fbx` | **4 × 3 × 2** (measured in Studio) | ✅ mast +X, arrow −Z, cap up, outward normals | ✅ atlas on `TextureID` | Owner import; agent measured |
+| — | `EVCalibration.glb` | Importer: **not run**. Geometry rebuilt via EditableMesh: 4 × 3 × 2 | ✅ with the mapping (−x, y, −z), importer unverified | n/a | Agent (no upload) |
+
+### 5.1 Persistence after save and reopen (2026-12-15)
+
+The agent saved `places/EggVerse-dev.rbxl` with `save_place`, closed it, and reopened it with `open_place`. Results:
+- `ServerStorage.EggVerseDev.EVCalibration` (the owner's import, moved out of the playable world) is still present after the reopen.
+- It is still 4 × 3 × 2, and `MeshId`/`TextureID` are unchanged.
+- `ContentProvider:PreloadAsync` returned `Success` for both ids, and the mesh read back with 356 triangles.
+
+The reason is that the 3D Importer **uploads**: the place file stores only `rbxassetid://` references to cloud assets on the owner's account. There is **no local-only mesh** that survives a reopen. **EditableMesh-built models are runtime-only and never persist**, so they cannot be used as shipping templates.
+
+Consequences:
+- every shipping model needs an upload, and therefore owner authorization;
+- the assets must belong to the creator that owns the experience (a group experience needs group-owned assets or permission);
+- a published game cannot load assets the experience lacks permission to use.
+
+### 5.2 Gameplay integration test (temporary, reverted)
+
+Playtest on 2026-12-15:
+- `AssetManifest` CRT-001 and EGG-MEADOW were temporarily set to `Imported` (repo edit, synced by Rojo, reverted before commit).
+- Client-local templates were built from the GLB data in `ReplicatedStorage.EggVerseAssets` (Root part + MeshParts, plus bones and an AnimationController for the Sproutling).
+
+| Step | Result |
+|---|---|
+| Missing asset fallback | Eggs spawned before the templates existed: one `imported asset egg.meadow (Eggs/MeadowEgg) is missing; using the procedural fallback` warning, then procedural eggs ✅ |
+| Meadow Egg appearance | HatchPanel stage egg and the respawned world eggs used `AssetSource=Imported` ✅. ⚠ The HatchPanel viewport camera crops the top of the imported egg, including the sprout (`HatchPanelImportedEgg`). The framing fits the procedural egg; fix in Prompt 07 |
+| Meadow Egg collection | ProximityPrompt is parented to `Root` on the imported egg; collected, and the server logged `Egg collected spawn=GV-EGG-01` ✅ |
+| Hatch and reveal | The server rolled CRT-002 twice (procedural reveal, as expected), then CRT-001. The reveal used the Imported Sproutling (`SproutlingRevealImported`) ✅. The roll was not influenced |
+| Equip | `Creature equipped` (first-of-species auto-equip); HUD "Sproutling is with you" ✅ |
+| Follow | `Follower_*` `AssetSource=Imported`, scaled ×1.35, base on the ground, facing −Z, 10 bones, Aura/Overhead/Mouth created on Root ✅ |
+| Animation playback | Idle played on the live follower through its Animator (harness-registered clip; TimePosition advancing, Length 2.0) ✅ **harness only**. EggVerse code does not play creature animations yet |
+| Ability | `Ability applied puzzle=P-01 verb=Grow`, path opened, `Reward claimed reward=RWD-P01` ✅ |
+| Cosmetic (Leaf Swirl aura) | Equipped from the Creatures panel; leaves orbit at 2.16 studs, centred on the Aura attachment height (±0.5 wave) ✅. FollowerController uses its own centre (`1.2 × FOLLOWER_SCALE`), not `Root.Aura` |
+| Character reset | Respawn → Imported follower and aura restored 4.1 studs from the player ✅ |
+| Errors | No EggVerse errors; only the known `rbxassetid://203785492` avatar message |
+
+Note: `Model:GetBoundingBox()` reported about 5.5 studs of height for these runtime-built models, against about 3.1 measured from their parts. Measure individual parts instead of relying on it.
+
+### 5.3 Acceptance status
+
+| Item | Status |
+|---|---|
+| FBX static import (calibration) | ✅ Accepted |
+| GLB import through the 3D Importer | ⏳ Not run (owner) |
+| Meadow Egg import through the 3D Importer | ⏳ Not run (owner); exported data ✅ in engine |
+| Sproutling skinned import through the 3D Importer (bones, weights) | ⏳ Not run (owner); exported rig ✅ in engine |
+| Idle/Walk as uploaded Animation assets | ⏳ Not run (owner); clips ✅ in a Roblox Animator |
+| Runtime animation playback in game code | ❌ Not implemented (Prompt 07) |
+
+**The pipeline is not fully accepted.** Static FBX is accepted. Skinned and animated import still needs the owner imports listed in §6.1.
 
 ## 6. Importing a game asset (after calibration)
+
+### 6.1 Remaining owner imports (each one uploads to your account)
+
+Do these in `places/EggVerse-dev.rbxl` with **File → Import 3D**, using World Forward **Front**, World Up **Top**, Scale Unit **Stud** and Scale Factor **1**. Afterwards, tell the agent the names in Workspace; the agent will measure them and record the ids it reads from them.
+
+| # | File (repository root) | Rig Type | Optional? | What it proves |
+|---|---|---|---|---|
+| 1 | `assets/blender/exports/DEV-CAL-001/EVCalibration.glb` | No Rig | Optional (the GLB path is a fallback) | Importer handling of glTF axes |
+| 2 | `assets/blender/exports/EGG-MEADOW/MeadowEgg.fbx` | No Rig | Required for an imported egg | Two meshes (Shell + Sprout), atlas texture |
+| 3 | `assets/blender/exports/CRT-001_S1/Sproutling.fbx` | **Custom** (keep bones; not R15) | Required | Skinned mesh, 10 bones |
+| 4 | `assets/blender/exports/CRT-001_S1/Sproutling_Idle.fbx` and `Sproutling_Walk.fbx` | via the **Animation Editor → Import → From FBX** on the imported Sproutling rig, then **Publish to Roblox** | Required for animation acceptance | Creates Animation assets (ids) |
+
+The `.glb` variants of the egg and Sproutling are alternatives and do not need to be imported as well. Skip any you do not want uploaded.
 
 1. Import `exports/<ID>/<Model>.fbx` (static: Meadow Egg; rigged: Sproutling. Leave "Import only as model" off so bones are kept).
 2. Package it as `ReplicatedStorage.EggVerseAssets.<Folder>.<Model>`:
