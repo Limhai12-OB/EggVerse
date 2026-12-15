@@ -80,6 +80,7 @@ Excluded from MVP: trading, breeding, large open worlds, ranked PvP, marketplace
 | | [TESTING_STRATEGY](docs/07-engineering/TESTING_STRATEGY.md) | EV-ENG-005 | Test layers, Lune harness |
 | | [CI_CD](docs/07-engineering/CI_CD.md) | EV-ENG-006 | GitHub Actions pipeline |
 | | [VERTICAL_SLICE_PLAN](docs/07-engineering/VERTICAL_SLICE_PLAN.md) | EV-ENG-007 | Next milestone (M0.5) |
+| | [AI_AGENT_WORKFLOW](docs/07-engineering/AI_AGENT_WORKFLOW.md) | EV-ENG-008 | Studio MCP, Rojo/Studio ownership, agent rules ([AGENTS.md](AGENTS.md)) |
 
 ## Conventions
 

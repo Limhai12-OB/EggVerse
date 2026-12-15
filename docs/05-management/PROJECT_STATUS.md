@@ -25,7 +25,7 @@ Project-level status across phases.
 | Gameplay code | **None.** No gameplay feature (currency, hatching, evolution, monetization) has been implemented |
 | Technical infrastructure | ✅ Rojo project, pinned toolchain (Rokit), bootstrap & lifecycle, logging, environment, typed contracts, readiness handshake, persistence primitives (in-memory), content data + validator, Lune tests, CI workflow |
 | Final assets | None |
-| Foundation verification (Prompt 02.1) | ✅ 2026-12-15: checks green (107 tests), Rojo build + `rojo serve` OK, Rojo plugin installed; boot now fails closed on invalid content. ⏳ **Studio runtime smoke test not yet run** ([ROBLOX_STUDIO_INTEGRATION §4](../07-engineering/ROBLOX_STUDIO_INTEGRATION.md#4-verifying-the-foundation-in-studio)) |
+| Foundation verification (Prompt 02.1) | ✅ 2026-12-15: checks green (107 tests), Rojo build + `rojo serve` OK, Rojo plugin installed; boot now fails closed on invalid content. Studio MCP server registered for Claude Code (awaiting Studio toggle + client restart, [AI_AGENT_WORKFLOW](../07-engineering/AI_AGENT_WORKFLOW.md)). ⏳ **Studio runtime smoke test not yet run** ([ROBLOX_STUDIO_INTEGRATION §4](../07-engineering/ROBLOX_STUDIO_INTEGRATION.md#4-verifying-the-foundation-in-studio)) |
 | Next milestone | M0.5 Vertical Slice ([VERTICAL_SLICE_PLAN](../07-engineering/VERTICAL_SLICE_PLAN.md)) — after owner review |
 
 ## 4. Phase 1 deliverables
