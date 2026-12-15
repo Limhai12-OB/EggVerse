@@ -26,7 +26,7 @@ Triggers: push to `main`, pull requests, manual dispatch. Runner: `ubuntu-latest
 
 Local parity: `scripts/check.sh` runs the identical steps.
 
-> Status: the workflow file is committed; its **first GitHub run has not been observed** by the agent at the time of writing. All steps were executed locally on macOS arm64 with the same tool versions (see PROJECT_STATUS / final report).
+> Status: first GitHub run on commit `c68e99c` (2026-12-15) completed with conclusion **success**. All steps also pass locally on macOS arm64 with the same tool versions.
 
 ## 2. Hardening backlog
 
