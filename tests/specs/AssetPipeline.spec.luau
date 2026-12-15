@@ -102,10 +102,27 @@ return function(t, shim)
 					expect(data.roblox.uploadedBy ~= nil).toBe(true)
 				end
 			end
-			-- Until an upload is recorded, the runtime keeps the procedural source.
+			-- Importer-created ids (D-073) are numeric and carry provenance.
+			for _, data in manifests do
+				for _, group in
+					{
+						data.roblox.meshAssetIds or {},
+						data.roblox.textureAssetIds or {},
+						data.roblox.animationAssetIds or {},
+					}
+				do
+					for _, value in group do
+						expect(string.match(value, "^%d+$") ~= nil).toBe(true)
+						expect(data.roblox.uploadedBy ~= nil and data.roblox.uploadedOn ~= nil).toBe(true)
+					end
+				end
+			end
+			-- A runtime entry may be Imported only once an upload is recorded in its pipeline manifest.
 			for _, asset in runtime do
-				if asset.pipelineId and manifests[asset.pipelineId].roblox.modelAssetId == nil then
-					expect(asset.source).toBe("Procedural")
+				if asset.source == "Imported" then
+					expect(asset.pipelineId).toBeTruthy()
+					local rb = manifests[asset.pipelineId].roblox
+					expect(rb.modelAssetId ~= nil or next(rb.meshAssetIds or {}) ~= nil).toBe(true)
 				end
 			end
 		end)

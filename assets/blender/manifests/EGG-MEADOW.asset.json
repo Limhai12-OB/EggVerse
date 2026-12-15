@@ -72,9 +72,34 @@
   "roblox": {
     "modelAssetId": null,
     "animationAssetIds": {},
-    "localImport": null,
-    "uploadedBy": null,
-    "uploadedOn": null
+    "localImport": {
+      "format": "fbx",
+      "date": "2026-12-15",
+      "tool": "Studio 3D Importer",
+      "notes": "Ids read from the imported MeshParts in Studio (Prompt 06.2). Packaged as ReplicatedStorage.EggVerseAssets.Eggs.MeadowEgg.",
+      "sizeStuds": {
+        "SM_MeadowEgg_Shell": [
+          1.683,
+          2.2,
+          1.686
+        ],
+        "SM_MeadowEgg_Sprout": [
+          0.786,
+          0.492,
+          0.197
+        ]
+      },
+      "orientationOk": true
+    },
+    "uploadedBy": "project owner (Studio 3D Importer)",
+    "uploadedOn": "2026-12-15",
+    "meshAssetIds": {
+      "SM_MeadowEgg_Shell": "115000690655885",
+      "SM_MeadowEgg_Sprout": "114741855679310"
+    },
+    "textureAssetIds": {
+      "T_MeadowEgg_Albedo": "133846471381242"
+    }
   },
   "status": {
     "production": "prototype",

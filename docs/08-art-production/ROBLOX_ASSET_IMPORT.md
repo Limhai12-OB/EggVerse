@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Document ID | EV-ART-012 |
-| Version | 0.2.0 |
-| Status | Active (Prompt 06.1). Owner imported `EVCalibration.fbx` with the 3D Importer (2026-12-15); everything else verified without upload. **Pipeline acceptance is partial** (§5.3) |
+| Version | 0.3.0 |
+| Status | Active (Prompt 06.2). Owner imported the calibration block, Meadow Egg and Sproutling (FBX, 3D Importer); they are packaged as runtime templates. **Animations are not uploaded yet, so acceptance is partial** (§5.3) |
 | Last updated | 2026-12-15 |
 
 ## 1. Local Studio work vs cloud assets
@@ -138,18 +138,44 @@ Playtest on 2026-12-15:
 
 Note: `Model:GetBoundingBox()` reported about 5.5 studs of height for these runtime-built models, against about 3.1 measured from their parts. Measure individual parts instead of relying on it.
 
-### 5.3 Acceptance status
+### 5.3 Acceptance status (updated in Prompt 06.2)
 
 | Item | Status |
 |---|---|
-| FBX static import (calibration) | ✅ Accepted |
-| GLB import through the 3D Importer | ⏳ Not run (owner) |
-| Meadow Egg import through the 3D Importer | ⏳ Not run (owner); exported data ✅ in engine |
-| Sproutling skinned import through the 3D Importer (bones, weights) | ⏳ Not run (owner); exported rig ✅ in engine |
-| Idle/Walk as uploaded Animation assets | ⏳ Not run (owner); clips ✅ in a Roblox Animator |
-| Runtime animation playback in game code | ❌ Not implemented (Prompt 07) |
+| FBX static import (calibration) | ✅ Accepted (06.1) |
+| Meadow Egg FBX through the 3D Importer | ✅ Accepted (06.2, §5.4) |
+| Sproutling skinned FBX through the 3D Importer (bones, weights) | ✅ Accepted (06.2, §5.4) |
+| GLB import through the 3D Importer | ⏳ Not run (optional) |
+| Idle/Walk as uploaded Animation assets, played on the imported skeleton | ⏳ **Not done**: no Animation asset exists yet (§6.2) |
+| Runtime animation playback in game code | ✅ Implemented (`CreatureAnimator`, Idle ↔ Walk). Only the fallback path (no clips) is verified in Studio; playback is unverified until the clips exist |
 
-**The pipeline is not fully accepted.** Static FBX is accepted. Skinned and animated import still needs the owner imports listed in §6.1.
+**The pipeline is accepted for static and skinned models, not for animations.**
+
+### 5.4 Owner imports measured in Studio (Prompt 06.2, 2026-12-15)
+
+| Asset | MeshParts and size (studs) | Ids (read from the instances; creator type User; `PreloadAsync` Success) | Checks |
+|---|---|---|---|
+| Meadow Egg | `SM_MeadowEgg_Shell` 1.683 × 2.200 × 1.686; `SM_MeadowEgg_Sprout` 0.786 × 0.492 × 0.197 | Mesh `115000690655885`, `114741855679310`; texture `133846471381242` (shared atlas) | Facing −Z, up +Y; base pivot (shell bottom); sprout on top; texture on `TextureID` (Plastic, no SurfaceAppearance) |
+| Sproutling | `SM_Sproutling` 1.318 × 2.360 × 1.578; 848 triangles; 10 skin bones in the mesh | Mesh `118817883840081`; texture `118158464393032` | 10 `Bone` instances: Root → {Body → {Head → Sprout → Leaf_L/R, Tail_1 → Tail_2}, Foot_L, Foot_R}. Root bone at the mesh base. Foot_L on −X (character's left). The importer added an empty `AnimationController` and an `InitialPoses` folder (kept) |
+
+**Deformation on the imported skeleton:** setting `Head`, `Foot_R` and `Leaf_L` `Bone.Transform` bends only those regions. An attachment on the `Head` bone carrying a RigidConstraint flower moved 0.368 studs with the head (`ImportedModelsFront`: posed clone on the left, rest pose in the middle, egg on the right).
+
+**Packaging (Studio-managed, D-076):**
+- `ReplicatedStorage.EggVerseAssets.Eggs.MeadowEgg` = Model + invisible 1³ `Root` at the shell base + the two MeshParts.
+- `…Creatures.Sproutling` = Model + `Root` at the Root bone + `SM_Sproutling` (bones) + `AnimationController/Animator` + `InitialPoses`.
+- Both pivots are at the origin. The Workspace originals were moved, not copied.
+
+**Gameplay loop with the real imports (playtest):**
+1. Collect: all world eggs and the HatchPanel icon are `Imported` from the first frame, with no missing-asset warning.
+2. Hatch: an imported, framed egg on the stage (`HatchPanelFramedEgg`); reveals of procedural Puddlet and Emberpup, then the imported Sproutling (`SproutlingRevealFramed`).
+3. Equip (auto) and follow: ×1.35, 10 bones, Aura/Overhead/Mouth.
+4. Ability `Grow` on P-01, then `Reward claimed reward=RWD-P01`.
+5. Leaf Swirl equipped; it orbits `Root.Aura` (2.16 studs).
+6. Character reset: the follower and aura come back.
+
+No EggVerse errors. Re-run after save and reopen: same result, and the inventory portrait is framed (`CreaturesPanelFramed`).
+
+**Persistence:** after save → close → reopen, both templates are intact (10 bones, Animator, pivots), all five ids load, and the skinned mesh reads back as 848 triangles with 10 bones.
 
 ## 6. Importing a game asset (after calibration)
 
@@ -165,6 +191,24 @@ Do these in `places/EggVerse-dev.rbxl` with **File → Import 3D**, using World 
 | 4 | `assets/blender/exports/CRT-001_S1/Sproutling_Idle.fbx` and `Sproutling_Walk.fbx` | via the **Animation Editor → Import → From FBX** on the imported Sproutling rig, then **Publish to Roblox** | Required for animation acceptance | Creates Animation assets (ids) |
 
 The `.glb` variants of the egg and Sproutling are alternatives and do not need to be imported as well. Skip any you do not want uploaded.
+
+Rows 2 and 3 were done by the owner on 2026-12-15 (§5.4). Row 4 (animations) is still open.
+
+### 6.2 Animation upload: the remaining step (needs the owner)
+
+Studio MCP cannot drive the Animation Editor's FBX import, which needs a native file dialog. Open Cloud can upload an Animation from an `.rbxm` file, but only with explicit owner authorization and the `asset:write` scope. Choose one:
+
+**A. Owner, in Studio (recommended):**
+1. Open `places/EggVerse-dev.rbxl`.
+2. Temporarily drag `ReplicatedStorage.EggVerseAssets.Creatures.Sproutling` into Workspace.
+3. Open **Avatar → Animation Editor** and select the Sproutling model.
+4. Use **⋯ → Import → From FBX Animation**, pick `assets/blender/exports/CRT-001_S1/Sproutling_Idle.fbx`, and set the loop on.
+5. Use **⋯ → Publish to Roblox**, name it `Sproutling_Idle`, and copy the id.
+6. Repeat steps 4–5 for `Sproutling_Walk.fbx`.
+7. Move the model back to `ReplicatedStorage.EggVerseAssets.Creatures`.
+8. Give the agent the two ids. The agent records them in `CRT-001_S1.asset.json` (`roblox.animationAssetIds`) and in `AssetManifest.luau` (`animations = { Idle = "rbxassetid://…", Walk = "rbxassetid://…" }`), then verifies playback.
+
+**B. Agent via Open Cloud:** only after an explicit "yes", with the `asset:write` scope enabled for MCP. Clips must be saved from Studio as `.rbxm`. Animation assets must belong to the experience owner to play in the published game.
 
 1. Import `exports/<ID>/<Model>.fbx` (static: Meadow Egg; rigged: Sproutling. Leave "Import only as model" off so bones are kept).
 2. Package it as `ReplicatedStorage.EggVerseAssets.<Folder>.<Model>`:

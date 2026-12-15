@@ -5,7 +5,9 @@
 	EV_FollowerAura. No physics, no server replication per frame.
 
 	Behaviour: smooth follow behind the owner (exponential smoothing), ground snap via one raycast,
-	idle bob / walking hop (disabled with reduced motion), Leaf Swirl aura orbit, distance LOD
+	imported Idle/Walk clips via CreatureAnimator when the model has them, otherwise the procedural
+	idle bob / walking hop (disabled with reduced motion), Leaf Swirl aura orbit around the Root.Aura
+	attachment, distance LOD
 	(update every 3rd frame beyond 80 studs from the camera, hidden beyond 220), teleport snap,
 	cleanup on unequip, character respawn and player leave.
 ]]
@@ -15,8 +17,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Accessibility = require(script.Parent.Parent.Accessibility)
+local AssetManifest = require(ReplicatedStorage.Shared.Content.AssetManifest)
 local ClientContext = require(script.Parent.Parent.ClientContext)
 local ContentIndex = require(ReplicatedStorage.Shared.Content.ContentIndex)
+local CreatureAnimator = require(script.Parent.Parent.Art.CreatureAnimator)
 local CreatureModels = require(script.Parent.Parent.Art.CreatureModels)
 
 type ClientContext = ClientContext.ClientContext
@@ -33,6 +37,7 @@ type Follower = {
 	player: Player,
 	speciesId: string,
 	model: Model,
+	animator: CreatureAnimator.Handle,
 	aura: Model?,
 	auraId: string?,
 	cframe: CFrame,
@@ -65,6 +70,7 @@ end
 local function destroyFollower(player: Player)
 	local follower = followers[player]
 	if follower then
+		follower.animator:destroy()
 		follower.model:Destroy()
 		if follower.aura then
 			follower.aura:Destroy()
@@ -99,6 +105,7 @@ local function refresh(player: Player)
 			player = player,
 			speciesId = speciesId,
 			model = model,
+			animator = CreatureAnimator.attach(model, AssetManifest.creatureAsset(speciesId).animations),
 			cframe = start,
 			phase = math.random() * 10,
 			frame = 0,
@@ -210,10 +217,14 @@ local function step(dt: number)
 		local rotation = follower.cframe.Rotation:Lerp(desired.Rotation, turnAlpha)
 		follower.cframe = CFrame.new(nextPosition) * rotation
 
+		-- Imported clips drive the body (Idle <-> Walk); the procedural bob/hop is only the fallback.
+		follower.animator:setMoving(moving, reduced)
 		local offsetY = 0
 		if not reduced then
 			if now < follower.hopUntil then
 				offsetY = math.abs(math.sin((follower.hopUntil - now) * 10)) * 0.9
+			elseif follower.animator.animated then
+				offsetY = 0
 			elseif moving then
 				offsetY = math.abs(math.sin(now * 11 + follower.phase)) * 0.35
 			else
@@ -224,7 +235,11 @@ local function step(dt: number)
 
 		local aura = follower.aura
 		if aura then
-			local centre = follower.cframe.Position + Vector3.new(0, 1.2 * FOLLOWER_SCALE + offsetY, 0)
+			local modelRoot = follower.model.PrimaryPart
+			local anchor = if modelRoot then modelRoot:FindFirstChild("Aura") else nil
+			local centre = if anchor and anchor:IsA("Attachment")
+				then anchor.WorldPosition
+				else follower.cframe.Position + Vector3.new(0, 1.2 * FOLLOWER_SCALE + offsetY, 0)
 			local speed = if reduced then 0.4 else 1.6
 			local leaves = aura:GetChildren()
 			for index, child in leaves do

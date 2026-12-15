@@ -168,9 +168,27 @@
   "roblox": {
     "modelAssetId": null,
     "animationAssetIds": {},
-    "localImport": null,
-    "uploadedBy": null,
-    "uploadedOn": null
+    "localImport": {
+      "format": "fbx",
+      "date": "2026-12-15",
+      "tool": "Studio 3D Importer",
+      "notes": "Skinned mesh with 10 Bone instances. Idle/Walk Animation assets NOT uploaded yet (animationAssetIds empty). Packaged as ReplicatedStorage.EggVerseAssets.Creatures.Sproutling.",
+      "sizeStuds": [
+        1.318,
+        2.36,
+        1.578
+      ],
+      "bones": 10,
+      "orientationOk": true
+    },
+    "uploadedBy": "project owner (Studio 3D Importer)",
+    "uploadedOn": "2026-12-15",
+    "meshAssetIds": {
+      "SM_Sproutling": "118817883840081"
+    },
+    "textureAssetIds": {
+      "T_Sproutling_Albedo": "118158464393032"
+    }
   },
   "status": {
     "production": "prototype",

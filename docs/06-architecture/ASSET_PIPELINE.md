@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document ID | EV-ARC-010 |
-| Version | 0.1.1 |
+| Version | 0.1.2 |
 | Status | Draft — Pending Owner Review |
 | Last updated | 2026-12-15 |
 
@@ -92,6 +92,17 @@ Details in [ROBLOX_ASSET_IMPORT §2.1 and §5](../08-art-production/ROBLOX_ASSET
   - the HatchPanel viewport framing crops the taller imported egg;
   - creature animation playback (an `Animator` on the template's `AnimationController`) is not implemented;
   - the aura orbit uses a hard-coded centre instead of `Root.Aura`.
+
+### 8.3 Imported assets live (Prompt 06.2, 2026-12-15)
+
+- `AssetManifest`: **CRT-001 and EGG-MEADOW are `Imported`**. Templates live in `ReplicatedStorage.EggVerseAssets` in `places/EggVerse-dev.rbxl` (Studio-managed). A Rojo-only build has no templates, so it falls back to procedural with one warning. To revert, set `source = "Procedural"`.
+- `AssetPipeline.spec` allows `Imported` only when the pipeline manifest records importer ids with provenance.
+- `src/client/Art/ViewportFraming.luau` fits ViewportFrame cameras to **imported** models: the HatchPanel stage (egg, wobble, reveal), the egg icon, and the inventory portrait (creature only). Procedural framing is unchanged.
+- `src/client/Art/CreatureAnimator.luau` loads the `animations` slots onto the template's `AnimationController/Animator` and cross-fades Idle ↔ Walk (0.2 s).
+  - Reduced motion plays Idle only.
+  - Without clips it is inert, and the procedural bob/hop remains.
+  - Used by FollowerController, and by the HatchPanel reveal inside a `WorldModel`, which a ViewportFrame needs for Animators to run.
+- The Leaf Swirl orbit is centred on `Root.Aura` (falls back to the old offset).
 
 ## 9. Open questions
 

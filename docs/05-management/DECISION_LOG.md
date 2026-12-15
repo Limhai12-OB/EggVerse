@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document ID | EV-MGT-002 |
-| Version | 0.2.1 |
+| Version | 0.2.2 |
 | Status | Draft — Pending Owner Review |
 | Last updated | 2026-12-15 |
 
@@ -135,6 +135,15 @@ Gameplay, economy, content values and the Studio world are unchanged. All `Asset
 | D-073 | 2026-12-15 | Manifests record importer-created ids as `roblox.meshAssetIds` / `textureAssetIds` (per mesh/texture), numeric strings with `uploadedBy` / `uploadedOn`, **read from the imported instances**; the validator enforces both | Only `modelAssetId`; keeping ids out of Git | The importer creates Mesh + Image assets, not a Model asset. Recording what exists (never invented) keeps provenance | Proposed | manifests, validator |
 | D-074 | 2026-12-15 | Shipping templates must be uploaded assets (owner-authorised imports). `EditableMesh` rebuilds are a **verification tool only** (not saved with the place) | Generating meshes at runtime from data modules | Verified by save and reopen: only `rbxassetid://` content persists; EditableMesh has runtime budgets | Proposed | AssetResolver, import process |
 | D-075 | 2026-12-15 | The owner's calibration import is kept in `ServerStorage.EggVerseDev.EVCalibration` (outside the playable world) as the import reference | Delete it | Cheap reference for later importer checks; not replicated to clients | Proposed | Studio place |
+
+### 3.8 Prompt 06.2 — imported assets in gameplay (Proposed)
+
+| ID | Date | Decision | Alternatives considered | Reasoning | Status | Affects |
+|---|---|---|---|---|---|---|
+| D-076 | 2026-12-15 | CRT-001 and EGG-MEADOW switch to `Imported`. Templates are packaged in Studio (`ReplicatedStorage.EggVerseAssets`, Root at the base, pivot at the origin); the procedural builders remain the fallback | Keep procedural until final art | The owner imported both prototypes; reversible with one line per entry | Proposed | AssetManifest, place file |
+| D-077 | 2026-12-15 | Viewport auto-framing only for imported models (bounding sphere of visible parts, keeping the camera direction); hand-tuned procedural framing unchanged | Auto-frame everything | Fixes the cropped imported egg without changing approved procedural visuals | Proposed | HatchPanel, Components |
+| D-078 | 2026-12-15 | `CreatureAnimator`: one client module plays manifest clips (Idle ↔ Walk cross-fade 0.2 s, reduced motion = Idle only) and is inert without clips; FollowerController drops its procedural bob/walk hop only when clips play | Per-controller animation code; Humanoid-based rigs | Single place for creature animation; fallback preserved | Proposed | FollowerController, HatchPanel |
+| D-079 | 2026-12-15 | The aura orbit centres on `Root.Aura` | Hard-coded 1.2 × scale | One source for attachment positions (D-068); about 0.13 studs lower on procedural followers | Proposed | FollowerController |
 
 D-071 update: the owner performed the first upload (EVCalibration via the 3D Importer). The agent still has made **no** upload.
 

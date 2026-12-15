@@ -12,8 +12,9 @@
 	- Height `heightStuds` at scale 1 (the follower scale is applied on top).
 	- Attachments on Root named exactly CREATURE_ATTACHMENTS (aura centre, overhead UI, ability origin).
 	- Every BasePart anchored, CanCollide/CanTouch/CanQuery = false, Massless (client-only visuals).
-	- Imported models live in ReplicatedStorage.EggVerseAssets.<folder>.<modelName> (not created yet;
-	  until then source = "Procedural" and the code builder in src/client/Art is used).
+	- Imported models live in ReplicatedStorage.EggVerseAssets.<folder>.<modelName> (Studio-managed;
+	  CRT-001 and EGG-MEADOW since Prompt 06.2). If the template is missing (e.g. a Rojo-only build)
+	  the code builder in src/client/Art is used instead.
 	- Animations are referenced by slot name; an empty table means "procedural bob/hop only".
 	- Missing imported model at runtime -> the procedural builder -> a neutral placeholder.
 	- `pipelineId` links an entry to its Blender source manifest
@@ -53,11 +54,17 @@ local ATTACHMENT_OFFSETS: { [string]: { number } } = {
 }
 local ANIMATION_SLOTS = { "Idle", "Walk", "Ability", "Celebrate" }
 
-local function creature(key: string, modelName: string, height: number, pipelineId: string?): ModelAsset
+local function creature(
+	key: string,
+	modelName: string,
+	height: number,
+	pipelineId: string?,
+	source: Source?
+): ModelAsset
 	return {
 		pipelineId = pipelineId,
 		assetKey = "creature." .. key,
-		source = "Procedural",
+		source = source or "Procedural",
 		folder = "Creatures",
 		modelName = modelName,
 		heightStuds = height,
@@ -67,7 +74,7 @@ local function creature(key: string, modelName: string, height: number, pipeline
 end
 
 local creatures: { [string]: ModelAsset } = {
-	["CRT-001"] = creature("sproutling", "Sproutling", 2.4, "CRT-001_S1"),
+	["CRT-001"] = creature("sproutling", "Sproutling", 2.4, "CRT-001_S1", "Imported"),
 	["CRT-002"] = creature("emberpup", "Emberpup", 2.4),
 	["CRT-003"] = creature("puddlet", "Puddlet", 2.4),
 }
@@ -75,7 +82,7 @@ local creatures: { [string]: ModelAsset } = {
 local eggs: { [string]: ModelAsset } = {
 	["EGG-MEADOW"] = {
 		assetKey = "egg.meadow",
-		source = "Procedural",
+		source = "Imported",
 		folder = "Eggs",
 		modelName = "MeadowEgg",
 		heightStuds = 2.2,

@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document ID | EV-MGT-001 |
-| Version | 0.5.1 |
+| Version | 0.5.2 |
 | Status | Current |
 | Last updated | 2026-12-15 |
 
@@ -19,8 +19,8 @@ Project-level status across phases.
 
 | Item | Status |
 |---|---|
-| **Phase** | M0.7 — Blender pipeline + Roblox import acceptance (Prompts 06, 06.1) |
-| **State** | ✅ Prompt 06.1 (§3.7): static FBX import **accepted**; skinned and animation import through the 3D Importer **not yet verified** (owner imports needed); exported rig and clips verified in the Roblox engine without upload. ⏸ Stopped after Prompt 06.1; Prompt 07 not started |
+| **Phase** | M0.7 — Blender pipeline + Roblox import acceptance (Prompts 06, 06.1, 06.2) |
+| **State** | ✅ Prompt 06.2 (§3.8): imported Meadow Egg and Sproutling run in the full gameplay loop, persist across save and reopen, and have framing fixed and a reusable animation controller. ⏳ **Animations not uploaded**, so animation playback on the imported skeleton is unverified. ⏸ Stopped after 06.2; waiting for owner approval |
 | Phase 1 | ✅ Complete (design docs); corrections applied in Phase 2 (see §5.1) |
 | Gameplay code | ✅ Vertical slice: Coins, personal egg spawns, single hatch (3 starters), equip + follower, Grow/Burn/Soak on P-01, reward once, Leaf Swirl aura, HUD and guided goals. **Not implemented:** evolution, quests, essence, batch hatching, other zones, monetization |
 | Technical infrastructure | ✅ Rojo project, pinned toolchain (Rokit), bootstrap & lifecycle, logging, environment, typed contracts, readiness handshake, persistence primitives (in-memory), content data + validator, Lune tests, CI workflow |
@@ -31,8 +31,8 @@ Project-level status across phases.
 | Refinement and QA (Prompt 04) | ✅ 2026-12-15 — §3.4 (bypass sealed, hatch/HUD/sign/egg fixes, 200 tests). ⏳ Multiplayer: owner checklist §3.4.6 |
 | Art direction and design system (Prompt 05) | ✅ 2026-12-15 — §3.5 (brand, tokens, components, 26 screens/sheets, concept art, production docs, prototype A–E). ⚠ Figma not created (blocker in FIGMA_HANDOFF §1) |
 | Blender pipeline (Prompt 06) | ✅ 2026-12-15 — §3.6 (Blender 5.3.0, `evtool.py`, validator, 3 prototype assets, AssetResolver, CI step). ⏳ 3D Importer calibration + uploads: owner ([ROBLOX_ASSET_IMPORT §4](../08-art-production/ROBLOX_ASSET_IMPORT.md#4-calibration-procedure-owner)) |
-| Roblox import acceptance (Prompt 06.1) | ⚠ Partial 2026-12-15 — §3.7. ⏳ Owner imports: MeadowEgg.fbx, Sproutling.fbx (+ Idle/Walk), optional EVCalibration.glb ([ROBLOX_ASSET_IMPORT §6.1](../08-art-production/ROBLOX_ASSET_IMPORT.md)) |
-| Next milestone | Owner imports from §6.1 → agent measures and records them → owner review of D-051 … D-075 → Prompt 07. **Do not start without approval** |
+| Roblox import acceptance (Prompts 06.1–06.2) | ✅ Static and skinned FBX accepted; imported assets live in gameplay (§3.8). ⏳ Idle/Walk Animation upload (owner choice, [ROBLOX_ASSET_IMPORT §6.2](../08-art-production/ROBLOX_ASSET_IMPORT.md)) |
+| Next milestone | Owner uploads (or authorises) the Idle/Walk animations → agent records the ids and verifies playback → owner review of D-051 … D-079 → Prompt 07. **Do not start without approval** |
 
 ### 3.1 Studio runtime verification (Prompt 02.1) — 2026-12-15
 
@@ -313,6 +313,33 @@ Evidence: [ROBLOX_ASSET_IMPORT §2.1, §5](../08-art-production/ROBLOX_ASSET_IMP
 - uploaded Animation assets.
 
 The agent uploaded nothing. The importer-created ids (mesh `116643674730221`, image `131330768730271`) were read from your import. The calibration model was moved to `ServerStorage.EggVerseDev`. The place was saved locally and not published.
+
+### 3.8 Imported assets in gameplay (Prompt 06.2) — 2026-12-15
+
+Evidence: [ROBLOX_ASSET_IMPORT §5.3–§6.2](../08-art-production/ROBLOX_ASSET_IMPORT.md). Decisions D-076 … D-079.
+
+| Area | Result |
+|---|---|
+| Owner imports (3D Importer, FBX) | Meadow Egg (2 MeshParts) and Sproutling (skinned, 10 bones): sizes, facing, base pivots, textures, ids and ownership verified (creator type User; all load) |
+| Skeleton and deformation | Bone hierarchy correct; `Bone.Transform` deforms the head, foot and leaf; a cosmetic on the Head bone follows it |
+| Packaging | `ReplicatedStorage.EggVerseAssets.{Eggs.MeadowEgg, Creatures.Sproutling}`; `AssetManifest` CRT-001 and EGG-MEADOW now `Imported` |
+| Code | `ViewportFraming` (imported egg and creature framing fixed), `CreatureAnimator` (Idle ↔ Walk, reduced motion, inert fallback), HatchPanel reveal in a `WorldModel`, aura on `Root.Aura` |
+| Gameplay loop (playtest) | collect → hatch → equip → follow → ability → puzzle → reward → Leaf Swirl → reset, all on imported assets; no EggVerse errors |
+| Persistence | Save → close → reopen: templates, bones, Animator and all ids intact |
+| Tests | `scripts/check.sh`: 222 Lune tests in 14 spec files (new `ArtRuntime.spec`, 5 tests), 29 pipeline tests, validation 0/0, Rojo build |
+
+**Not verified:**
+- **Idle/Walk playback on the imported skeleton.** No Animation asset exists; the controller's playing path is unverified, and the agent's earlier harness clips do not count.
+- Optional GLB import.
+
+**Outstanding (unchanged):**
+- Figma native deliverables;
+- final visual approval;
+- live multiplayer;
+- real DataStore;
+- mobile testing;
+- controller testing;
+- 12-player performance.
 
 ## 4. Phase 1 deliverables
 

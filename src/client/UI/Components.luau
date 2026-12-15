@@ -11,6 +11,7 @@ local ContentIndex = require(ReplicatedStorage.Shared.Content.ContentIndex)
 local CreatureModels = require(script.Parent.Parent.Art.CreatureModels)
 local EggModels = require(script.Parent.Parent.Art.EggModels)
 local Theme = require(script.Parent.Theme)
+local ViewportFraming = require(script.Parent.Parent.Art.ViewportFraming)
 
 local Components = {}
 
@@ -171,9 +172,10 @@ end
 
 -- Static creature portrait (optionally with its aura arranged around it).
 function Components.creaturePortrait(parent: Instance, speciesId: string, pixels: number, aura: string?): ViewportFrame
-	local frame =
+	local frame, camera =
 		viewport(parent, UDim2.fromOffset(pixels, pixels), Vector3.new(2.4, 2.6, -5.2), Vector3.new(0, 1.2, 0))
-	CreatureModels.build(speciesId).Parent = frame
+	local creature = CreatureModels.build(speciesId)
+	creature.Parent = frame
 	local definition = if aura then ContentIndex.cosmetics[aura] else nil
 	if definition then
 		local auraModel =
@@ -188,13 +190,17 @@ function Components.creaturePortrait(parent: Instance, speciesId: string, pixels
 		end
 		auraModel.Parent = frame
 	end
+	-- Fit the creature itself (the aura ring may run past the edge, as with procedural portraits).
+	ViewportFraming.fitImported(camera, creature, 1, 1.0)
 	return frame
 end
 
 -- Egg icon viewport (hatch panel header).
 function Components.eggIcon(parent: Instance, eggTypeId: string, pixels: number): ViewportFrame
-	local frame = viewport(parent, UDim2.fromOffset(pixels, pixels), Vector3.new(0, 0.5, -4.6), Vector3.new(0, 0.1, 0))
+	local frame, camera =
+		viewport(parent, UDim2.fromOffset(pixels, pixels), Vector3.new(0, 0.5, -4.6), Vector3.new(0, 0.1, 0))
 	EggModels.build(eggTypeId).Parent = frame
+	ViewportFraming.fitImported(camera, frame, 1)
 	return frame
 end
 

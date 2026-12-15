@@ -80,6 +80,7 @@ class ManifestTests(unittest.TestCase):
 
     def test_roblox_ids_are_never_invented(self):
         m = load("EGG-MEADOW")
+        m["roblox"].update({"meshAssetIds": {}, "textureAssetIds": {}, "uploadedBy": None, "uploadedOn": None})
         m["roblox"]["modelAssetId"] = "rbxassetid://TODO"
         self.assertIn("roblox.id", codes(MF.validate_manifest(m)))
         m["roblox"]["modelAssetId"] = "1234567890"
@@ -89,12 +90,13 @@ class ManifestTests(unittest.TestCase):
 
     def test_importer_mesh_and_texture_ids(self):
         m = load("EGG-MEADOW")
+        m["roblox"].update({"textureAssetIds": {}, "uploadedBy": None, "uploadedOn": None})
         m["roblox"]["meshAssetIds"] = {"SM_MeadowEgg_Shell": "rbxassetid://1"}
         self.assertIn("roblox.id", codes(MF.validate_manifest(m)))
         m["roblox"]["meshAssetIds"] = {"SM_MeadowEgg_Shell": "1234567890"}
         self.assertIn("roblox.provenance", codes(MF.validate_manifest(m)))
-        cal = load("DEV-CAL-001")  # recorded from the owner's 3D Importer run (Prompt 06.1)
-        self.assertFalse({"roblox.id", "roblox.provenance"} & codes(MF.validate_manifest(cal)))
+        for aid in ("DEV-CAL-001", "EGG-MEADOW", "CRT-001_S1"):  # recorded from owner imports (06.1/06.2)
+            self.assertFalse({"roblox.id", "roblox.provenance"} & codes(MF.validate_manifest(load(aid))), aid)
 
     def test_approval_needs_owner(self):
         m = load("EGG-MEADOW")

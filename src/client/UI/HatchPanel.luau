@@ -13,13 +13,16 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
+local AssetManifest = require(ReplicatedStorage.Shared.Content.AssetManifest)
 local Components = require(script.Parent.Components)
 local ContentIndex = require(ReplicatedStorage.Shared.Content.ContentIndex)
+local CreatureAnimator = require(script.Parent.Parent.Art.CreatureAnimator)
 local CreatureModels = require(script.Parent.Parent.Art.CreatureModels)
 local EggModels = require(script.Parent.Parent.Art.EggModels)
 local HudViewModel = require(script.Parent.HudViewModel)
 local State = require(ReplicatedStorage.Shared.Types.State)
 local Theme = require(script.Parent.Theme)
+local ViewportFraming = require(script.Parent.Parent.Art.ViewportFraming)
 
 local HatchPanel = {}
 
@@ -109,11 +112,19 @@ function HatchPanel.new(parent: Instance, props: Props): HatchPanel
 	viewport.Ambient = Color3.fromRGB(210, 210, 210)
 	viewport.LightDirection = Vector3.new(-1, -1, -1)
 	viewport.Parent = stage
+	local STAGE_CAMERA = CFrame.lookAt(Vector3.new(0, 1.6, -7), Vector3.new(0, 1.1, 0))
 	local camera = Instance.new("Camera")
 	camera.FieldOfView = 40
-	camera.CFrame = CFrame.lookAt(Vector3.new(0, 1.6, -7), Vector3.new(0, 1.1, 0))
+	camera.CFrame = STAGE_CAMERA
 	camera.Parent = viewport
 	viewport.CurrentCamera = camera
+	-- Procedural models keep the hand-tuned stage camera; imported ones are fitted (wobble/sway room).
+	local function frameStage()
+		camera.CFrame = STAGE_CAMERA
+		local size = viewport.AbsoluteSize
+		local aspect = if size.Y > 0 then size.X / size.Y else 2
+		ViewportFraming.fitImported(camera, viewport, aspect, 1.15)
+	end
 	local flash = Instance.new("Frame")
 	flash.Name = "Flash"
 	flash.Size = UDim2.fromScale(1, 1)
@@ -239,6 +250,7 @@ function HatchPanel.new(parent: Instance, props: Props): HatchPanel
 		egg:ScaleTo(1.4)
 		egg:PivotTo(CFrame.new(0, 1.2, 0))
 		egg.Parent = viewport
+		frameStage()
 	end
 
 	local function setButton(button: TextButton, text: string, enabled: boolean, color: Color3)
@@ -324,6 +336,7 @@ function HatchPanel.new(parent: Instance, props: Props): HatchPanel
 			egg:ScaleTo(1.4)
 			egg:PivotTo(CFrame.new(0, 1.2, 0))
 			egg.Parent = viewport
+			frameStage()
 			-- Three wobbles of growing strength, then a crack flash.
 			for index = 1, 6 do
 				if skipRequested then
@@ -344,7 +357,14 @@ function HatchPanel.new(parent: Instance, props: Props): HatchPanel
 
 		local creature = CreatureModels.build(result.speciesId, 1.3)
 		creature:PivotTo(CFrame.identity) -- faces -Z, i.e. the stage camera
-		creature.Parent = viewport
+		-- Inside a WorldModel so an imported creature's Animator runs in the ViewportFrame
+		-- (clearStage removes it with the creature: WorldModel is a Model).
+		local world = Instance.new("WorldModel")
+		world.Parent = viewport
+		creature.Parent = world
+		frameStage()
+		CreatureAnimator.attach(creature, AssetManifest.creatureAsset(result.speciesId).animations)
+			:setMoving(false, reduced)
 		if not reduced and not skipRequested then
 			creature:ScaleTo(0.4)
 			local started = os.clock()
