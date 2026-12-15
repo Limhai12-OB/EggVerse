@@ -59,6 +59,21 @@ export type EggDefinition = {
 	countsTowardHatchLuck: boolean,
 }
 
+export type EggOverride = {
+	tierWeights: TierWeights,
+	pools: { [Rarity]: { string } },
+}
+
+export type CosmeticSlot = "Skin" | "Color" | "Aura" | "Trail" | "Accessory" | "Wings" | "HatchEffect"
+
+export type CosmeticDefinition = {
+	id: string,
+	name: string,
+	slot: CosmeticSlot,
+	-- Cosmetics never change gameplay power (D-010); visual parameters only.
+	visual: { kind: string, colorHex: string, accentHex: string? },
+}
+
 export type VerbRequirement = { verb: Verb, minRank: number }
 
 export type InteractableDefinition = {

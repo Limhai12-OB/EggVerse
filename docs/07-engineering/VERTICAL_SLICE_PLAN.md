@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | EV-ENG-007 |
 | Version | 0.1.0 |
-| Status | Draft — Pending Owner Review · **not started** |
+| Status | Implemented (Prompt 03, 2026-12-15) — **pending owner review** |
 | Last updated | 2026-12-15 |
 
 ## 1. Purpose
@@ -61,3 +61,23 @@ Evolution, quests (beyond a single objective text), boss, Egg Storm, essence, Ha
 - [ ] Kill server during autosave window: no duplication on rejoin
 - [ ] Command bar exploit script: invalid/oversized payloads rejected
 - [ ] Phone test: controls, HUD, followers, FPS noted
+
+## 7. Implementation status (Prompt 03, 2026-12-15)
+
+Delivered: the persistence lifecycle (ProfileManager plus in-memory and DataStore adapters), Coins, 5 personal Meadow Egg spawns, single hatch (3 starters), equip/unequip with a client-rendered follower, Grow/Burn/Soak on P-01 Bramble Knot, a reward chest that pays once, the Leaf Swirl aura, HUD and panels, guided first-session goals, and the stylised Green Valley built by `GreenValleyBuilder` (ADR-0011). Results are in [PROJECT_STATUS §3.3](../05-management/PROJECT_STATUS.md).
+
+Deviations from §2 / §3 (recorded in DECISION_LOG §3.3):
+- No starter-choice screen: the first starter comes from the first hatch (D-038).
+- The area is the Prompt 03 "Green Valley" layout (plaza, Hatchery, meadow, Sprout Path, reward glade), not a greybox corner of Blossom Meadows.
+- `StateDelta` is replaced by full `PlayerState` pushes (D-039).
+
+Exit criteria (§5) status:
+
+| Area | Status |
+|---|---|
+| Persistence | ✅ forced load failure kicks (Studio, D-043); ✅ Studio defaults to memory; ✅ lock hand-off / stale takeover / LostLock in Lune tests. ⏳ **Not verified:** leave/rejoin across real DataStore sessions (needs an authorised dev DataStore test) |
+| Security | ✅ invalid payloads, double claim, fake tokens/creatures, out-of-range hatch, oversized count rejected (Studio + Lune) |
+| Network | ⏳ join-to-snapshot time not measured |
+| Performance | ⏳ 12-player test not run |
+| UX | ✅ the agent completed the full loop through the real UI twice; ⏳ first-time-player test not done |
+| Quality | ✅ CI-parity checks green; no EggVerse `[ERROR]` in the playtests; ⏳ 15-minute session not run |

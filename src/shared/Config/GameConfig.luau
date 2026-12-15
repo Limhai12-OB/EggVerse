@@ -34,7 +34,7 @@ export type GameConfig = {
 
 local config: GameConfig = {
 	gameName = "EggVerse",
-	foundationVersion = "0.2.0",
+	foundationVersion = "0.5.0-dev",
 	protocolVersion = 1,
 	maxPlayersPerServer = 12,
 	productionPlaceIds = {},

@@ -43,7 +43,6 @@ logger:info("Booting", {
 	persistence = persistencePlan.mode,
 	scope = persistencePlan.scope,
 })
-logger:warn("Foundation build: player data is not loaded or saved yet (PlayerDataService pending)")
 
 ReplicatedStorage:SetAttribute(GameConfig.attributes.serverReady, false)
 
@@ -77,6 +76,12 @@ logger:info("Content validated")
 local services: { any } = {
 	require(script.Parent.Services.NetworkService),
 	require(script.Parent.Services.ReadinessService),
+	require(script.Parent.Services.PlayerDataService),
+	require(script.Parent.Services.WorldService),
+	require(script.Parent.Services.CreatureService),
+	require(script.Parent.Services.EggService),
+	require(script.Parent.Services.AbilityService),
+	require(script.Parent.Services.CosmeticService),
 }
 
 local registry: { [string]: any } = {}

@@ -13,7 +13,9 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Contracts = require(ReplicatedStorage.Shared.Network.Contracts)
+local GameplayConfig = require(script.Parent.Parent.Config.GameplayConfig)
 local RateLimiter = require(script.Parent.Parent.Security.RateLimiter)
+local ReplayCache = require(script.Parent.Parent.Security.ReplayCache)
 local RemoteGuard = require(script.Parent.Parent.Security.RemoteGuard)
 local ServerContext = require(script.Parent.Parent.ServerContext)
 
@@ -26,6 +28,8 @@ local NetworkService = {
 
 local folder: Folder? = nil
 local remoteFunctions: { [string]: RemoteFunction } = {}
+local remoteEvents: { [string]: RemoteEvent } = {}
+local profileReady: ((player: Player) -> boolean)? = nil
 local guards: { [string]: RemoteGuard.Guarded } = {}
 local started = false
 local context: ServerContext? = nil
@@ -58,6 +62,7 @@ function NetworkService.init(_self: any, ctx: ServerContext)
 			local remote = Instance.new("RemoteEvent")
 			remote.Name = name
 			remote.Parent = remotes
+			remoteEvents[name] = remote
 		end
 	end
 	folder = remotes
@@ -88,12 +93,31 @@ function NetworkService.handle(_self: any, contractName: string, handler: Remote
 	local guarded = RemoteGuard.wrap(contract, handler, {
 		logger = context.logger:child("Net/" .. contractName),
 		rateLimiter = rateLimiter,
-		isProfileReady = nil, -- wired to PlayerDataService when it exists
+		replayCache = if contract.mutating then ReplayCache.new(GameplayConfig.replayCacheSize) else nil,
+		-- Resolved at call time: PlayerDataService registers the provider during its init.
+		isProfileReady = function(player: any): boolean
+			local provider = profileReady
+			return provider ~= nil and provider(player)
+		end,
 		describePlayer = describePlayer,
 	})
 	guards[contractName] = guarded
 	remote.OnServerInvoke = function(player: Player, payload: any)
 		return guarded.invoke(player, payload)
+	end
+end
+
+-- PlayerDataService registers how readiness is decided (guard step "NotReady").
+function NetworkService.setProfileReadiness(_self: any, provider: (player: Player) -> boolean)
+	profileReady = provider
+end
+
+-- Server -> one client push. Payloads must already be player-scoped projections.
+function NetworkService.push(_self: any, player: Player, eventName: string, payload: any)
+	local remote = remoteEvents[eventName]
+	assert(remote, "Unknown server event: " .. eventName)
+	if player.Parent ~= nil then
+		remote:FireClient(player, payload)
 	end
 end
 

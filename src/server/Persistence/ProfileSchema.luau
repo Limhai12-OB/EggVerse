@@ -3,8 +3,8 @@
 	Player profile schema, version 1 (docs/06-architecture/DATA_MODEL.md).
 	SERVER-ONLY. Clients receive projected views, never the raw profile.
 
-	This module defines the shape, defaults and structural invariants. It does not implement any
-	gameplay transaction (no currency grants, hatching or evolution yet).
+	This module defines the shape, defaults and structural invariants. Gameplay transactions live in
+	src/server/Gameplay/* and always run through ProfileManager.mutate, which re-checks `validate`.
 ]]
 
 export type Settings = {
@@ -175,6 +175,26 @@ function ProfileSchema.validate(profile: any): { string }
 			table.insert(errors, "creature key/id mismatch: " .. tostring(instanceId))
 		elseif type(creature.stage) ~= "number" or creature.stage < 1 or creature.stage > 3 then
 			table.insert(errors, "creature stage invalid: " .. tostring(instanceId))
+		elseif type(creature.speciesId) ~= "string" then
+			table.insert(errors, "creature species invalid: " .. tostring(instanceId))
+		elseif not isNonNegativeInteger(creature.level, 30) or creature.level < 1 then
+			table.insert(errors, "creature level invalid: " .. tostring(instanceId))
+		elseif type(creature.cosmetics) ~= "table" then
+			table.insert(errors, "creature cosmetics invalid: " .. tostring(instanceId))
+		else
+			-- Equipped cosmetics must be owned (cosmetic ownership invariant).
+			local owned = type(profile.cosmetics) == "table"
+					and type(profile.cosmetics.owned) == "table"
+					and profile.cosmetics.owned
+				or {}
+			for slot, cosmeticId in creature.cosmetics do
+				if owned[cosmeticId] ~= true then
+					table.insert(
+						errors,
+						string.format("creature %s wears unowned %s cosmetic", tostring(instanceId), tostring(slot))
+					)
+				end
+			end
 		end
 	end
 	if creatureCount > limits.maxCreatures then
@@ -193,6 +213,21 @@ function ProfileSchema.validate(profile: any): { string }
 			table.insert(errors, "creature equipped twice: " .. tostring(instanceId))
 		end
 		seen[instanceId] = true
+	end
+	if type(profile.cosmetics) ~= "table" or type(profile.cosmetics.owned) ~= "table" then
+		table.insert(errors, "cosmetics missing")
+	end
+	if type(profile.puzzles) ~= "table" then
+		table.insert(errors, "puzzles missing")
+	else
+		for puzzleId, entry in profile.puzzles do
+			if type(entry) ~= "table" or type(entry.solvedAt) ~= "number" or type(entry.lastRewardAt) ~= "number" then
+				table.insert(errors, "puzzle entry invalid: " .. tostring(puzzleId))
+			end
+		end
+	end
+	if type(profile.index) ~= "table" or type(profile.stats) ~= "table" then
+		table.insert(errors, "index/stats missing")
 	end
 	return errors
 end

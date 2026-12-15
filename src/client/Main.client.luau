@@ -35,6 +35,12 @@ local logger = Logger.new("Client", {
 local controllers: { any } = {
 	require(script.Parent.Controllers.ConnectionController),
 	require(script.Parent.Controllers.ReadinessController),
+	require(script.Parent.Controllers.StateController),
+	require(script.Parent.Controllers.InputController),
+	require(script.Parent.Controllers.FollowerController),
+	require(script.Parent.Controllers.HudController),
+	require(script.Parent.Controllers.EggController),
+	require(script.Parent.Controllers.WorldController),
 }
 
 local registry: { [string]: any } = {}

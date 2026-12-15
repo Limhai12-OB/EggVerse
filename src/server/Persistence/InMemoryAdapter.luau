@@ -14,6 +14,7 @@ local PersistenceAdapter = require(script.Parent.PersistenceAdapter)
 
 export type InMemoryAdapter = PersistenceAdapter.Adapter & {
 	failNext: (self: InMemoryAdapter, count: number, message: string?) -> (),
+	seed: (self: InMemoryAdapter, key: string, value: any) -> (),
 	peek: (self: InMemoryAdapter, key: string) -> any?,
 	writeCount: (self: InMemoryAdapter) -> number,
 }
@@ -48,7 +49,8 @@ function InMemoryAdapter.new(name: string?): InMemoryAdapter
 	function self.update(
 		_: InMemoryAdapter,
 		key: string,
-		transform: (current: any?) -> any?
+		transform: (current: any?) -> any?,
+		_options: PersistenceAdapter.UpdateOptions?
 	): (boolean, PersistenceAdapter.UpdateResult?, string?)
 		local failure = consumeFailure()
 		if failure then
@@ -74,6 +76,11 @@ function InMemoryAdapter.new(name: string?): InMemoryAdapter
 	function self.failNext(_: InMemoryAdapter, count: number, message: string?)
 		pendingFailures = count
 		failureMessage = message or "injected failure"
+	end
+
+	-- Test/dev helper: store a raw value (e.g. a corrupt or newer-schema record) bypassing validation.
+	function self.seed(_: InMemoryAdapter, key: string, value: any)
+		store[key] = DataValidation.deepCopy(value)
 	end
 
 	function self.peek(_: InMemoryAdapter, key: string): any?

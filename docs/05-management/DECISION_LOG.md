@@ -66,6 +66,21 @@ Status **Working assumption** = recorded from the Prompt 02 brief so architectur
 | D-033 | 2026-12-15 | Toolchain Rojo + Rokit; no framework; native DataStore adapter (ProfileStore fallback); guarded RemoteFunctions; Lune CI tests; strict typing | Knit, ProfileStore, Studio-only tests | See ADR-0001…0004, 0008…0010 | Proposed | Engineering |
 | D-034 | 2026-12-15 | Add a **vertical slice** milestone (M0.5) before full MVP, keeping the full MVP scope | Cut MVP scope | Validates tech and fun early | Proposed | MVP_SCOPE, VERTICAL_SLICE_PLAN |
 
+### 3.3 Prompt 03 — vertical slice implementation decisions (Proposed; owner review required)
+
+| ID | Date | Decision | Alternatives considered | Reasoning | Status | Affects |
+|---|---|---|---|---|---|---|
+| D-035 | 2026-12-15 | Slice override: the Meadow Egg pool is the **3 starters only** (all Common, weight 100) via `Eggs.verticalSlice`; new-species bias 2:1 | Full Meadow pool (Breezle etc.) | Every hatch is a starter that solves P-01; ContentValidator enforces that each override species solves every `requiresAllStarters` puzzle (no random blocker) | Proposed | EGG_SYSTEM, ContentValidator |
+| D-036 | 2026-12-15 | Slice `maxEquipped = 1`; equipping another creature swaps | Several followers | Slice scope (one follower) | Proposed | CREATURE_SYSTEM |
+| D-037 | 2026-12-15 | P-01 reward chest (`RWD-P01`) gives **100 Coins + Leaf Swirl aura (CSM-011)**, claimable once per profile | Catalog unlock "Evolve 3 to Adult" | Evolution is out of slice scope; gives the slice its one cosmetic | Proposed | COSMETIC_SYSTEM, GAME_ECONOMY |
+| D-038 | 2026-12-15 | The first starter comes from **hatching the first Meadow Egg** (no separate starter-choice screen) | Starter-choice UI (VERTICAL_SLICE_PLAN §2) | Prompt 03 defines the loop as collect → hatch → equip; less UI | Proposed | VERTICAL_SLICE_PLAN, PLAYER_JOURNEY |
+| D-039 | 2026-12-15 | State sync: the server pushes the **full `PlayerState` projection** (debounced) on every change, and clients can pull `RequestSnapshot`; personal egg spawns use `PersonalWorldSync` | Fine-grained `StateDelta` events | Small state in the slice; simpler and self-healing; revisit for the MVP | Proposed | NETWORK_CONTRACTS |
+| D-040 | 2026-12-15 | Mutating requests carry a client GUID `requestId`; per-player LRU **ReplayCache** (32) returns the cached response for a repeated id | Server-only idempotency keys | Safe client retries without double effects | Proposed | NETWORK_CONTRACTS, SECURITY_ARCHITECTURE |
+| D-041 | 2026-12-15 | Single hatch only (`count` fixed at 1); re-using an ability on a solved puzzle returns `AlreadyClaimed` | Batch hatch | Slice scope | Proposed | EGG_SYSTEM, ABILITY_FRAMEWORK |
+| D-042 | 2026-12-15 | Slice world built by the Git-tracked `GreenValleyBuilder` devtool (ServerStorage.EggVerseDevTools) | Hand-built world only in the place file | Recoverable world (ADR-0011) | Proposed | WORLD_ARCHITECTURE, AI_AGENT_WORKFLOW |
+| D-043 | 2026-12-15 | Studio-only fault injection: ServerStorage attribute `EggVerseDevFailNextLoads = N` fails the next N storage calls (memory adapter, non-production only) | No runtime fault test | Verifies "kick, never default profile" in-engine | Proposed | DATA_PERSISTENCE |
+| D-044 | 2026-12-15 | Terrain `Decoration` (tall grass) is off in Green Valley | Default decoration | Tall grass hid eggs and followers and clashes with the low-poly art direction | Proposed | ART_DIRECTION |
+
 ## 4. Cross-references
 
 [OPEN_QUESTIONS](OPEN_QUESTIONS.md) · [RISK_REGISTER](RISK_REGISTER.md) · [PROJECT_STATUS](PROJECT_STATUS.md)

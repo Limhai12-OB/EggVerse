@@ -86,4 +86,17 @@ return DeepFreeze({
 	newSpeciesWeight = 2,
 	knownSpeciesWeight = 1,
 	starterSpeciesIds = { "CRT-001", "CRT-002", "CRT-003" },
+	--[[
+		Vertical slice (M0.5) override, docs/07-engineering/VERTICAL_SLICE_PLAN.md §2 and D-035:
+		the Meadow Egg hatches only the three starters while the slice has no other species art.
+		Odds stay public and are validated like any egg table (weights sum to 100, species exist,
+		and every species here must solve the tutorial puzzle P-01 so hatching can never block it).
+		Remove this table to restore the full MVP Meadow pool.
+	]]
+	verticalSlice = {
+		["EGG-MEADOW"] = {
+			tierWeights = { Common = 100 },
+			pools = { Common = { "CRT-001", "CRT-002", "CRT-003" } },
+		},
+	},
 })

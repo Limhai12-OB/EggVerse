@@ -6,6 +6,7 @@ return function(t, shim)
 	local Logger = shim.module("ReplicatedStorage/Shared/Util/Logger")
 	local ReadinessService = shim.module("ServerScriptService/Server/Services/ReadinessService")
 	local GameConfig = shim.module("ReplicatedStorage/Shared/Config/GameConfig")
+	local ReplayCache = shim.module("ServerScriptService/Server/Security/ReplayCache")
 	local expect = t.expect
 
 	local silentLogger = Logger.new("Test", {
@@ -66,14 +67,37 @@ return function(t, shim)
 	end)
 
 	t.describe("Contracts", function()
-		t.it("only implements the readiness handshake in the foundation", function()
+		t.it("implements exactly the vertical-slice contracts (no unused endpoints)", function()
 			local implemented = {}
 			for name, contract in Contracts.all do
 				if contract.implemented then
 					table.insert(implemented, name)
 				end
 			end
-			expect(implemented).toEqual({ "Handshake" })
+			table.sort(implemented)
+			expect(implemented).toEqual({
+				"Handshake",
+				"PersonalWorldSync",
+				"PlayerState",
+				"RequestCollectEgg",
+				"RequestEquipCosmetic",
+				"RequestEquipCreature",
+				"RequestHatchEgg",
+				"RequestSnapshot",
+				"RequestUnequipCreature",
+				"RequestUseAbility",
+				"RequestWorldInteraction",
+			})
+		end)
+
+		t.it("every gameplay request requires a loaded profile and a rate limit", function()
+			for name, contract in Contracts.all do
+				if contract.kind == "ClientRequest" and name ~= "Handshake" then
+					expect(contract.requiresProfile).toBe(true)
+					expect(contract.rateLimit ~= nil).toBe(true)
+					expect(contract.payload ~= nil).toBe(true)
+				end
+			end
 		end)
 
 		t.it("recognizes well-formed responses only", function()
@@ -104,6 +128,23 @@ return function(t, shim)
 			limiter:forget("p")
 			limiter:forget("other")
 			expect(limiter:trackedCount()).toBe(0)
+		end)
+	end)
+
+	t.describe("ReplayCache", function()
+		t.it("stores per player and evicts the oldest entry past capacity", function()
+			local cache = ReplayCache.new(2)
+			local a, b = {}, {}
+			cache:put(a, "r1", 1)
+			cache:put(a, "r2", 2)
+			cache:put(b, "r1", "b")
+			expect(cache:get(a, "r1")).toBe(1)
+			cache:put(a, "r3", 3)
+			expect(cache:get(a, "r1")).toBeNil()
+			expect(cache:get(a, "r3")).toBe(3)
+			expect(cache:get(b, "r1")).toBe("b")
+			cache:forget(a)
+			expect(cache:get(a, "r3")).toBeNil()
 		end)
 	end)
 
@@ -181,6 +222,32 @@ return function(t, shim)
 			expect(guarded.invoke(player, { value = 1 }).ok).toBe(true)
 			expect(innerResult.code).toBe("Busy")
 			expect(guarded.invoke(player, { value = 2 }).ok).toBe(true)
+		end)
+
+		t.it("answers a replayed mutating request from cache without re-running the handler", function()
+			local calls = 0
+			local guarded = RemoteGuard.wrap(
+				contract({
+					mutating = true,
+					payload = Validate.struct({ requestId = Validate.instanceId(), value = Validate.integer(1, 10) }),
+				}),
+				function()
+					calls += 1
+					return Contracts.success({ call = calls })
+				end,
+				{ logger = silentLogger, replayCache = ReplayCache.new(8) }
+			)
+			local player = {}
+			local id = "0F8FAD5B-D9CB-469F-A165-70867728950E"
+			local first = guarded.invoke(player, { requestId = id, value = 1 })
+			local replay = guarded.invoke(player, { requestId = id, value = 1 })
+			expect(first.ok).toBe(true)
+			expect(replay.data.call).toBe(1)
+			expect(calls).toBe(1)
+			-- Another player with the same id is a different request.
+			expect(guarded.invoke({}, { requestId = id, value = 1 }).data.call).toBe(2)
+			guarded.forget(player)
+			expect(guarded.invoke(player, { requestId = id, value = 1 }).data.call).toBe(3)
 		end)
 
 		t.it("converts handler errors and malformed results into InternalError", function()

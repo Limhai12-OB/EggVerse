@@ -47,6 +47,35 @@ export type HandshakeData = {
 	environment: string,
 }
 
+local requestId = Validate.instanceId()
+
+local function request(name: string, rateLimit: RateLimit, payload: Validate.Validator, mutating: boolean): Contract
+	return {
+		name = name,
+		kind = "ClientRequest",
+		implemented = true,
+		requiresProfile = true,
+		mutating = mutating,
+		rateLimit = rateLimit,
+		payload = payload,
+	}
+end
+
+local function serverEvent(name: string): Contract
+	return {
+		name = name,
+		kind = "ServerEvent",
+		implemented = true,
+		requiresProfile = false,
+		mutating = false,
+	}
+end
+
+--[[
+	Gameplay contracts (docs/06-architecture/NETWORK_CONTRACTS.md §6). Every mutating request carries
+	a client-generated `requestId` (GUID) used for replay protection (Security/ReplayCache).
+	Rate limits are capacity / refill-per-second (provisional).
+]]
 local contracts: { [string]: Contract } = {
 	Handshake = {
 		name = "Handshake",
@@ -59,6 +88,75 @@ local contracts: { [string]: Contract } = {
 			protocolVersion = Validate.integer(1, 1000),
 		}),
 	},
+	-- Pull the player's state projection (the server also pushes it after every change).
+	RequestSnapshot = request("RequestSnapshot", { capacity = 5, refillPerSecond = 1 }, Validate.empty(), false),
+	RequestCollectEgg = request(
+		"RequestCollectEgg",
+		{ capacity = 6, refillPerSecond = 2 },
+		Validate.struct({
+			requestId = requestId,
+			spawnToken = Validate.string({ minLength = 1, maxLength = 36, pattern = "^[%w%-]+$" }),
+		}),
+		true
+	),
+	-- Vertical slice: single hatch only (count = 1); batch hatching is out of scope (VERTICAL_SLICE_PLAN §4).
+	RequestHatchEgg = request(
+		"RequestHatchEgg",
+		{ capacity = 2, refillPerSecond = 0.5 },
+		Validate.struct({
+			requestId = requestId,
+			eggTypeId = Validate.contentId("EGG"),
+			count = Validate.integer(1, 1),
+		}),
+		true
+	),
+	RequestEquipCreature = request(
+		"RequestEquipCreature",
+		{ capacity = 6, refillPerSecond = 2 },
+		Validate.struct({ requestId = requestId, instanceId = Validate.instanceId() }),
+		true
+	),
+	RequestUnequipCreature = request(
+		"RequestUnequipCreature",
+		{ capacity = 6, refillPerSecond = 2 },
+		Validate.struct({ requestId = requestId, instanceId = Validate.instanceId() }),
+		true
+	),
+	RequestUseAbility = request(
+		"RequestUseAbility",
+		{ capacity = 5, refillPerSecond = 2 },
+		Validate.struct({
+			requestId = requestId,
+			instanceId = Validate.instanceId(),
+			targetId = Validate.string({ minLength = 1, maxLength = 64, pattern = "^[%w%-_]+$" }),
+		}),
+		true
+	),
+	RequestWorldInteraction = request(
+		"RequestWorldInteraction",
+		{ capacity = 5, refillPerSecond = 2 },
+		Validate.struct({
+			requestId = requestId,
+			targetId = Validate.string({ minLength = 1, maxLength = 64, pattern = "^[%w%-_]+$" }),
+			action = Validate.enum({ "Loot" }),
+		}),
+		true
+	),
+	-- cosmeticId = nil removes the cosmetic from the slot.
+	RequestEquipCosmetic = request(
+		"RequestEquipCosmetic",
+		{ capacity = 6, refillPerSecond = 2 },
+		Validate.struct({
+			requestId = requestId,
+			instanceId = Validate.instanceId(),
+			cosmeticId = Validate.optional(Validate.contentId("CSM")),
+			slot = Validate.enum({ "Aura" }),
+		}),
+		true
+	),
+	-- Server -> client pushes (player-scoped; never server-only fields).
+	PlayerState = serverEvent("PlayerState"),
+	PersonalWorldSync = serverEvent("PersonalWorldSync"),
 }
 
 local Contracts = {}

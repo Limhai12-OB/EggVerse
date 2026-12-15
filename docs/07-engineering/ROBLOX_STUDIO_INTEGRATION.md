@@ -47,20 +47,29 @@ Never edit synced scripts inside Studio while `rojo serve` is connected — chan
 Exact lines produced by the code (Studio logs at `debug`; order may interleave between server and client):
 
 ```text
-[EggVerse][INFO][Server] Booting environment=Studio persistence=Memory version=0.2.0
-[EggVerse][WARN][Server] Foundation build: player data is not loaded or saved yet (PlayerDataService pending)   ← expected warning
+[EggVerse][INFO][Server] Booting environment=Studio persistence=Memory version=0.5.0-dev
 [EggVerse][INFO][Server] Content validated
 [EggVerse][DEBUG][Server/Lifecycle] Initialized module=NetworkService
 [EggVerse][DEBUG][Server/Lifecycle] Initialized module=ReadinessService
-[EggVerse][INFO][Server/NetworkService] Remotes published count=1
+[EggVerse][INFO][Server/PlayerDataService] Persistence ready adapter=Memory jobId=studio-<guid>
+[EggVerse][DEBUG][Server/Lifecycle] Initialized module=PlayerDataService
+[EggVerse][INFO][Server/WorldService] World registry built eggSpawns=5 interactables=1 problems=0 stations=Hatchery
+[EggVerse][DEBUG][Server/Lifecycle] Initialized module=WorldService
+[EggVerse][DEBUG][Server/Lifecycle] Initialized module=CreatureService
+[EggVerse][DEBUG][Server/Lifecycle] Initialized module=EggService
+[EggVerse][DEBUG][Server/Lifecycle] Initialized module=AbilityService
+[EggVerse][DEBUG][Server/Lifecycle] Initialized module=CosmeticService
+[EggVerse][INFO][Server/NetworkService] Remotes published count=11
 [EggVerse][INFO][Server/ReadinessService] Server ready environment=Studio
-[EggVerse][DEBUG][Client/Lifecycle] Initialized module=ConnectionController
-[EggVerse][DEBUG][Client/Lifecycle] Initialized module=ReadinessController
+[EggVerse][INFO][Server/PlayerDataService/Profiles] Profile loaded migration=UpToDate outcome=Created userId=<id>
+[EggVerse][DEBUG][Client/Lifecycle] Initialized module=ConnectionController … WorldController (8 client modules)
 [EggVerse][INFO][Client/ConnectionController] Handshake complete attempt=1
 ```
 
-Readiness indicator (bottom-left, dev environments only): grey *EggVerse 0.2.0 • Studio • connecting…* → green **EggVerse 0.2.0 • Studio • server ready ✓**.
-Explorer → ReplicatedStorage attributes: `EggVerseServerReady = true`, `EggVerseEnvironment = Studio`; folder `EggVerseRemotes` contains RemoteFunction `Handshake`.
+(The Prompt 02 "Foundation build" warning was removed when PlayerDataService was added.) If `World registry built` reports `eggSpawns=0`, the world has not been built: run the GreenValleyBuilder (AI_AGENT_WORKFLOW §9).
+
+Readiness indicator (bottom-left, dev environments only): grey *EggVerse 0.5.0-dev • Studio • connecting…* → green **EggVerse 0.5.0-dev • Studio • server ready ✓**. The gameplay HUD shows Coins, Eggs, the follower, the current goal, the Creatures button and the ability button.
+Explorer → ReplicatedStorage attributes: `EggVerseServerReady = true`, `EggVerseEnvironment = Studio`; folder `EggVerseRemotes` holds 11 remotes (9 request RemoteFunctions including `Handshake`, 2 RemoteEvents `PlayerState` / `PersonalWorldSync`).
 
 Failure signatures: `[ERROR][Server] Content validation problem=…` followed by `Boot failed err="Content validation failed (…)"`, attribute `EggVerseBootError` set, no `EggVerseRemotes`, badge red *connection failed (NotReady)*. Any `[ERROR]` line means the test failed.
 

@@ -7,9 +7,11 @@
 		2. Rate limit per player.
 		3. Profile readiness (if the contract requires a loaded profile).
 		4. Strict payload validation (schema from the shared contract).
-		5. Per-player serialization of mutating requests (rejects concurrent mutations with "Busy").
-		6. Handler runs inside pcall; errors become "InternalError" (details logged, never returned).
-		7. Handler output must be a well-formed Response.
+		5. Replay protection: a mutating request whose `requestId` was already answered returns the
+		   cached response (never applied twice).
+		6. Per-player serialization of mutating requests (rejects concurrent mutations with "Busy").
+		7. Handler runs inside pcall; errors become "InternalError" (details logged, never returned).
+		8. Handler output must be a well-formed Response.
 
 	Pure: engine objects are only used as opaque keys, so it is unit-testable with fake players.
 ]]
@@ -19,6 +21,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Contracts = require(ReplicatedStorage.Shared.Network.Contracts)
 local Logger = require(ReplicatedStorage.Shared.Util.Logger)
 local RateLimiter = require(script.Parent.RateLimiter)
+local ReplayCache = require(script.Parent.ReplayCache)
 
 type Contract = Contracts.Contract
 type Response = Contracts.Response
@@ -28,6 +31,7 @@ export type Handler = (player: any, payload: any) -> Response
 export type Dependencies = {
 	logger: Logger.Logger,
 	rateLimiter: RateLimiter.RateLimiter?,
+	replayCache: ReplayCache.ReplayCache?,
 	isProfileReady: ((player: any) -> boolean)?,
 	describePlayer: ((player: any) -> { [string]: any })?,
 }
@@ -78,6 +82,19 @@ function RemoteGuard.wrap(contract: Contract, handler: Handler, deps: Dependenci
 		elseif payload ~= nil then
 			return reject(player, "InvalidPayload", "contract accepts no payload")
 		end
+		local requestId: string? = if type(payload) == "table" and type(payload.requestId) == "string"
+			then payload.requestId
+			else nil
+		local replay = deps.replayCache
+		if contract.mutating and replay and requestId then
+			local cached = replay:get(player, requestId)
+			if cached ~= nil then
+				local fields = describe(player)
+				fields.contract = contract.name
+				logger:debug("Replayed request answered from cache", fields)
+				return cached
+			end
+		end
 		if contract.mutating then
 			if inFlight[player] then
 				return reject(player, "Busy")
@@ -103,6 +120,9 @@ function RemoteGuard.wrap(contract: Contract, handler: Handler, deps: Dependenci
 			logger:error("Handler returned malformed response", fields)
 			return Contracts.failure("InternalError")
 		end
+		if contract.mutating and replay and requestId then
+			replay:put(player, requestId, result)
+		end
 		return result
 	end
 
@@ -110,6 +130,9 @@ function RemoteGuard.wrap(contract: Contract, handler: Handler, deps: Dependenci
 		inFlight[player] = nil
 		if deps.rateLimiter then
 			deps.rateLimiter:forget(player)
+		end
+		if deps.replayCache then
+			deps.replayCache:forget(player)
 		end
 	end
 

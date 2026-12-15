@@ -37,6 +37,14 @@ type Adapter = {
 
 Implementations: `InMemoryAdapter` (tests, Studio default; supports fault injection `failNext`) and `DataStoreAdapter` (planned; wraps `GetDataStore(name, scope):UpdateAsync` with budget checks and retries).
 
+### 4.1 Implementation status (Prompt 03)
+
+- `ProfileManager`: session-locked load (bounded retries with backoff; Created/Acquired/Reacquired/TookOverStale; refuses Corrupt/TooNew/LockedElsewhere/Invalid/MigrationFailed and **never creates a default profile on failure**), atomic `mutate` (deep-copy draft → rule → schema validation → swap), dirty tracking, serialized saves, LostLock detection (session discarded and player kicked), release on leave, `saveAll` on `BindToClose`, autosave every 90 s staggered, heartbeat.
+- `DataStoreAdapter`: one `UpdateAsync` per call (never `SetAsync`); the transform result is validated before writing; `userIds` are attached; background writes are deferred when the request budget is low.
+- Keys: `player_<UserId>`.
+- Verified by Lune tests (`ProfileManager.spec`, `Persistence.spec`) and in Studio with the in-memory adapter, including forced load failure → kick (D-043).
+- **Not verified:** real DataStore I/O. No authorised dev DataStore test has been run, and production DataStore access stays disabled in Studio (ADR-0007). In Studio, data lives only as long as the playtest server.
+
 ## 5. Environment isolation (ADR-0007) [P]
 
 | Environment | Detection | Persistence | Scope |

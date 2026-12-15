@@ -15,3 +15,4 @@ All ADRs below are **Proposed** until the project owner reviews them.
 | [ADR-0008](ADR-0008-networking-model.md) | Networking model: guarded RemoteFunctions + RemoteEvent pushes | Proposed |
 | [ADR-0009](ADR-0009-testing-approach.md) | Testing: Lune unit tests in CI + in-engine tests later | Proposed |
 | [ADR-0010](ADR-0010-strict-typing-and-static-analysis.md) | Strict Luau typing and static analysis gates | Proposed |
+| [ADR-0011](ADR-0011-reproducible-world-builder.md) | Reproducible slice world via a Git-tracked builder script | Proposed |

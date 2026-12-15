@@ -27,7 +27,11 @@ type QuestDefinition = ContentTypes.QuestDefinition
 export type ContentBundle = {
 	creatures: { list: { SpeciesDefinition }, attributeBudget: { [string]: number }, collectionRewardSpeciesId: string },
 	abilities: { list: { AbilityDefinition } },
-	eggs: { list: { EggDefinition }, starterSpeciesIds: { string } },
+	eggs: {
+		list: { EggDefinition },
+		starterSpeciesIds: { string },
+		verticalSlice: { [string]: ContentTypes.EggOverride }?,
+	},
 	world: { interactables: { InteractableDefinition }, puzzles: { PuzzleDefinition } },
 	quests: { list: { QuestDefinition } },
 }
@@ -168,6 +172,51 @@ function ContentValidator.validate(bundle: ContentBundle): { string }
 						)
 					end
 					obtainable[speciesId] = true
+				end
+			end
+		end
+	end
+	-- Vertical slice overrides: same weight/pool rules, and every hatchable species must be able to
+	-- solve each tutorial puzzle that requires all starters (no hatch can ever block P-01).
+	local overrides: { [string]: ContentTypes.EggOverride } = bundle.eggs.verticalSlice or {}
+	for eggId, override in overrides do
+		if eggs[eggId] == nil then
+			table.insert(errors, string.format("verticalSlice: unknown egg %s", eggId))
+		end
+		local total = sumWeights(override.tierWeights :: any)
+		if total ~= 100 then
+			table.insert(errors, string.format("verticalSlice %s: tier weights sum to %d, expected 100", eggId, total))
+		end
+		for rarity, weight in override.tierWeights :: any do
+			local pool = (override.pools :: any)[rarity]
+			if weight > 0 and (pool == nil or #pool == 0) then
+				table.insert(
+					errors,
+					string.format("verticalSlice %s: tier %s has weight but empty pool", eggId, rarity)
+				)
+			end
+		end
+		for rarity, pool in override.pools :: any do
+			for _, speciesId in pool do
+				local definition = species[speciesId]
+				if definition == nil or definition.rarity ~= rarity then
+					table.insert(
+						errors,
+						string.format("verticalSlice %s: invalid species %s for %s", eggId, speciesId, rarity)
+					)
+				else
+					for _, puzzle in bundle.world.puzzles do
+						local interactable = interactables[puzzle.interactableId]
+						if puzzle.requiresAllStarters and interactable ~= nil then
+							local solvers = ContentValidator.solversFor(bundle, interactable, 1)
+							if not table.find(solvers, speciesId) then
+								table.insert(
+									errors,
+									string.format("verticalSlice %s: %s cannot solve %s", eggId, speciesId, puzzle.id)
+								)
+							end
+						end
+					end
 				end
 			end
 		end

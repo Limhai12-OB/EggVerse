@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document ID | EV-MGT-001 |
-| Version | 0.2.0 |
+| Version | 0.3.0 |
 | Status | Current |
 | Last updated | 2026-12-15 |
 
@@ -19,15 +19,16 @@ Project-level status across phases.
 
 | Item | Status |
 |---|---|
-| **Phase** | 2 — Technical Architecture & 3 — Project Initialization |
-| **State** | ✅ Architecture docs + foundation code complete and verified in Studio — ⏸ **awaiting owner two-client test + owner review** |
+| **Phase** | M0.5 — First playable vertical slice (Prompt 03) |
+| **State** | ✅ Vertical slice implemented and playtested single-player in Studio (§3.3) — ⏸ **stopped for owner review; multiplayer checks open (§3.3.4)**. Not continuing to the full MVP without approval |
 | Phase 1 | ✅ Complete (design docs); corrections applied in Phase 2 (see §5.1) |
-| Gameplay code | **None.** No gameplay feature (currency, hatching, evolution, monetization) has been implemented |
+| Gameplay code | ✅ Vertical slice: Coins, personal egg spawns, single hatch (3 starters), equip + follower, Grow/Burn/Soak on P-01, reward once, Leaf Swirl aura, HUD and guided goals. **Not implemented:** evolution, quests, essence, batch hatching, other zones, monetization |
 | Technical infrastructure | ✅ Rojo project, pinned toolchain (Rokit), bootstrap & lifecycle, logging, environment, typed contracts, readiness handshake, persistence primitives (in-memory), content data + validator, Lune tests, CI workflow |
-| Final assets | None |
+| Final assets | None (slice art is procedural code + the GreenValleyBuilder world; ADR-0011) |
 | Foundation verification (Prompt 02.1) | ✅ Complete 2026-12-15 — §3.1 |
 | Foundation acceptance (Prompt 02.2) | ✅ **Accepted for single-player / agent-verifiable scope 2026-12-15** — local place file `places/EggVerse-dev.rbxl`, MCP connection, live Rojo sync, MCP saving, playtests all pass (§3.2). ⏳ **Open: two-client multiplayer checks** (§3.2.1, owner) |
-| Next milestone | M0.5 Vertical Slice ([VERTICAL_SLICE_PLAN](../07-engineering/VERTICAL_SLICE_PLAN.md)) — after owner review |
+| Vertical slice (Prompt 03) | ✅ Implemented 2026-12-15 — §3.3; exit-criteria status in [VERTICAL_SLICE_PLAN §7](../07-engineering/VERTICAL_SLICE_PLAN.md#7-implementation-status-prompt-03-2026-12-15) |
+| Next milestone | Owner review of the slice → decide MVP plan. **Do not start the full MVP without approval** |
 
 ### 3.1 Studio runtime verification (Prompt 02.1) — 2026-12-15
 
@@ -82,6 +83,58 @@ The Studio MCP server has no multi-client playtest tool, so these rows of [ROBLO
 | 6 (second half) | Player1 spamming does not rate-limit Player2 | Per-player buckets across two clients (covered by Lune tests, not yet observed at runtime) |
 
 Housekeeping: a second Studio window still has the pre-rename place (`Place1.rbxl`, stale `places/Place1.rbxl.lock`). Close it without saving so that nothing writes a second copy; agents act only on `EggVerse-dev.rbxl`.
+
+### 3.3 First playable vertical slice (Prompt 03) — 2026-12-15
+
+Studio **0.751.0.7511587**, instance `EggVerse-dev.rbxl` (local, PlaceId 0, never published), `rojo serve` 7.7.1, persistence = **Memory** (no DataStore access).
+
+#### 3.3.1 Automated checks
+
+`scripts/check.sh` (CI parity): StyLua ✅ · Selene 0 errors / 0 warnings ✅ · luau-lsp strict typecheck ✅ · **176/176 Lune tests in 9 spec files** ✅ · Rojo build ✅. New specs: `Gameplay.spec` (22), `ProfileManager.spec` (20 — ProfileManager and DataStoreAdapter with a fake store), plus ReplayCache and replay tests in `Network.spec`.
+
+#### 3.3.2 Studio playtests (Studio MCP, real keyboard/mouse input, single client)
+
+| # | Check | Result |
+|---|---|---|
+| P-1 | Boot | ✅ expected lines (ROBLOX_STUDIO_INTEGRATION §4.2); `World registry built eggSpawns=5 interactables=1 problems=0`; 11 remotes; profile `Created` |
+| P-2 | Collect egg (walk + hold E on the ProximityPrompt) | ✅ +1 egg, +5 Coins, egg removed only for this player, goal advanced |
+| P-3 | Hatch at Hatchery (E → panel → click Hatch) | ✅ run 1: Sproutling; run 2: Emberpup "New species!"; odds shown 33/33/33 → 20/40/40 after a discovery, matching the server's math |
+| P-4 | Equip (C → Creatures panel → Equip) | ✅ follower appears behind the player; ability button switches (Vine Call / Ember Snap); toast |
+| P-5 | Ability on P-01 (Q) | ✅ Grow (run 1) and Burn (run 2) both cleared the Bramble Knot (Two-Solution Rule in-engine); personal dissolve; the player walked through the gap (barrier collision off for that player only); cooldown overlay |
+| P-6 | Reward chest (E) | ✅ +100 Coins (5 → 105) and Leaf Swirl unlocked; lid opens; prompt disabled |
+| P-7 | Aura (Creatures panel → Aura) | ✅ "Leaf Swirl equipped"; leaves orbit the follower and appear in the portrait; final goal "Great job!" |
+| P-8 | Forged requests from the client (`execute_luau` → Remote) | ✅ chest again → `AlreadyClaimed`; ability with a fake creature → `NotFound`; hatch with no egg and far away → `OutOfRange`; `count=50` → `InvalidPayload`; fake spawn token → `NotFound` |
+| P-9 | Forced load failure (`EggVerseDevFailNextLoads=10`) | ✅ 5 bounded attempts → `RequestFailed` → kicked with the localized message; requests during loading → `NotReady`; **no default profile created**. Test attribute removed afterwards |
+| P-11 | Player leave (server `Kick`) | ✅ `Profile released` logged; lock freed |
+| P-10 | World rebuild idempotency | ✅ 4 rebuilds, same summary each time (332 parts; tags 5/1/1/1/5); no duplicate tags |
+
+Bugs found and fixed during playtesting: the Hatchery prompt was missing under StreamingEnabled (model streamed before its parts → Atomic streaming + retry on `DescendantAdded`); eggs and nests were half-buried (terrain surface is y = 2 after voxel rounding → the builder measures ground with a raycast); tall terrain grass hid eggs and followers (decoration off, D-044; followers 1.35×); the Hatchery prompt was hard to trigger beside the wide pedestal (max distance 16; the server allows 22); toasts were hidden behind panels; the goal label was out of order; the HUD stats overlapped the Roblox chat (moved to bottom-left); the ability button had two corner radii; the follower pill wasn't tinted by element.
+
+Screenshots were captured through MCP `screen_capture` during the playtests (spawn/HUD, egg collect, hatch reveal, creatures panel, Bramble Knot before/after, chest reward, aura on the follower, meadow). They are not stored in the repository.
+
+Non-EggVerse log line (unchanged since §3.1): `ContentId: rbxassetid://203785492 … Asset type does not match` ×3 at character spawn. Not referenced by the place; it comes from the test avatar.
+
+#### 3.3.3 Not verified (honest gaps)
+
+- **Real DataStore persistence** (leave → rejoin across server sessions, two-server lock hand-off at runtime): not run. No authorised dev DataStore test exists, and Studio stays on memory (ADR-0007). Covered only by Lune tests with an in-memory adapter and a fake store.
+- Goal marker billboard and ProximityPrompt UI: confirmed through state (exist, enabled, positioned, projected on-screen) but **not visible in MCP captures**. Owner: confirm visually.
+- Reduced motion, gamepad and touch input paths: implemented (`GuiService.ReducedMotionEnabled`, Input Action System bindings, UIButton bindings) but **not exercised** (MCP only sends keyboard/mouse). Phone/device test not done.
+- Performance (12-player test), 15-minute session, join-to-snapshot timing: not measured.
+
+#### 3.3.4 Owner manual multiplayer checklist (*Test → Clients and Servers → 2 Players*)
+
+| # | Check | Expected |
+|---|---|---|
+| M-1 | Both clients load | Both badges green; HUD shows 0 Coins / 0/50 for each; one `Profile loaded … Created` per player |
+| M-2 | Personal eggs | Player1 collecting an egg does **not** remove it for Player2; each sees 5 eggs of their own |
+| M-3 | Personal puzzle | Player1 clearing the Bramble Knot leaves it **blocked** for Player2 (Player2 cannot walk through) |
+| M-4 | Followers replicate | Each player sees the other's equipped creature following them, and its aura |
+| M-5 | Reward once per player | Both players can claim the chest once each; a second claim gives the "already claimed" toast |
+| M-6 | Rate limits per player | Spamming from Player1 never produces `RateLimited` for Player2 |
+| M-7 | Leave / rejoin (same server) | Close Player2's window: `Profile released`/no errors on the server; Player1 is unaffected. (Data survives only within the same Studio server: memory adapter.) |
+| M-8 | Stop the test | `Shutdown saves complete`, no `[ERROR]` |
+
+Housekeeping: the old `Place1.rbxl` window was not touched by the agent.
 
 ## 4. Phase 1 deliverables
 

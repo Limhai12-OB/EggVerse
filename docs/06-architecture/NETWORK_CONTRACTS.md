@@ -37,7 +37,7 @@ Implemented: **`Handshake`** only (`src/shared/Network/Contracts.luau`). All oth
 
 Handlers then perform **authorization & prerequisites** (ownership, distance, zone, cooldown, unlocks) using server state only.
 
-## 5. Idempotency [P]
+## 5. Idempotency (implemented for slice requests — ReplayCache, D-040)
 
 Mutating requests carry `requestId` (client-generated GUID). The server keeps a per-player LRU of the last 32 `requestId → response` for the session; a retried request returns the cached response instead of applying twice. Combined with step 4, a lagging double-tap cannot double-spend.
 
@@ -54,7 +54,7 @@ Common fields: `requestId: GUID` (mutating requests). Rate limits are `capacity 
 | Success | `{ ready, protocolVersion, serverVersion, environment }` |
 | Errors | `ProtocolMismatch`, `NotReady`, `RateLimited`, `InvalidPayload` |
 
-### 6.2 RequestCollectEgg
+### 6.2 RequestCollectEgg ✅ implemented (slice)
 | Item | Value |
 |---|---|
 | Payload | `{ requestId, spawnToken: string ≤ 36 }` |
@@ -65,7 +65,7 @@ Common fields: `requestId: GUID` (mutating requests). Rate limits are `capacity 
 | Errors | `NotFound` (token unknown/claimed), `OutOfRange`, `InventoryFull`, `RateLimited` |
 | Exploit prevention | positions are server-side; tokens are random and single-use; collection beyond plausible movement speed is flagged |
 
-### 6.3 RequestHatchEgg
+### 6.3 RequestHatchEgg ✅ implemented (slice)
 | Item | Value |
 |---|---|
 | Payload | `{ requestId, eggTypeId: EGG-*, count: integer 1–10 }` |
@@ -75,7 +75,7 @@ Common fields: `requestId: GUID` (mutating requests). Rate limits are `capacity 
 | Errors | `InsufficientFunds` (not enough eggs), `InventoryFull`, `OutOfRange`, `Busy` |
 | Notes | Outcome computed server-side **inside one mutation**; client animates afterwards |
 
-### 6.4 RequestEquipCreature / RequestUnequipCreature
+### 6.4 RequestEquipCreature / RequestUnequipCreature ✅ implemented (slice)
 | Item | Value |
 |---|---|
 | Payload | `{ requestId, instanceId: GUID, slot: integer 1–3 }` / `{ requestId, instanceId }` |
@@ -93,7 +93,7 @@ Common fields: `requestId: GUID` (mutating requests). Rate limits are `capacity 
 | Success | `{ instanceId, stage, wallet, materials }` |
 | Errors | `PrerequisiteNotMet`, `InsufficientFunds`, `NotFound`, `OutOfRange` |
 
-### 6.6 RequestEquipCosmetic
+### 6.6 RequestEquipCosmetic ✅ implemented (slice)
 | Item | Value |
 |---|---|
 | Payload | `{ requestId, instanceId?, cosmeticId: CSM-*?, slot: enum }` (nil cosmeticId = unequip) |
@@ -101,7 +101,7 @@ Common fields: `requestId: GUID` (mutating requests). Rate limits are `capacity 
 | Rate limit | 6 / 2 |
 | Errors | `NotFound`, `Unauthorized` (not owned), `InvalidPayload` (slot) |
 
-### 6.7 RequestUseAbility
+### 6.7 RequestUseAbility ✅ implemented (slice)
 | Item | Value |
 |---|---|
 | Payload | `{ requestId, instanceId, targetId: string ≤ 64 }` |
@@ -120,7 +120,7 @@ Common fields: `requestId: GUID` (mutating requests). Rate limits are `capacity 
 | Success | `{ questId, rewards }` |
 | Errors | `PrerequisiteNotMet`, `AlreadyClaimed`, `NotFound` |
 
-### 6.9 RequestWorldInteraction
+### 6.9 RequestWorldInteraction ✅ implemented (slice)
 | Item | Value |
 |---|---|
 | Payload | `{ requestId, targetId: string ≤ 64, action: enum("Talk","Loot","Read","Use") }` |
@@ -131,6 +131,20 @@ Common fields: `requestId: GUID` (mutating requests). Rate limits are `capacity 
 
 ### 6.10 Additional requests (planned)
 `RequestUpdateSettings`, `RequestSetNickname` (TextService filtering; 1 / 0.1 rate), `RequestConvertCreature`, `RequestFavoriteCreature`, `RequestSelectTitle`, `RequestSummonBoss`.
+
+### 6.11 Implementation notes (Prompt 03)
+
+| Contract | Slice payload (all mutating requests also carry `requestId` = client GUID) | Rate (capacity / refill per s) |
+|---|---|---|
+| RequestSnapshot | none (non-mutating) | 5 / 1 |
+| RequestCollectEgg | `spawnToken` (opaque, per player, ≤ 36 chars) | 6 / 2 |
+| RequestHatchEgg | `eggTypeId` (EGG-*), `count` = 1 | 2 / 0.5 |
+| RequestEquipCreature · RequestUnequipCreature | `instanceId` | 6 / 2 |
+| RequestUseAbility | `instanceId`, `targetId` (InteractableId) | 5 / 2 |
+| RequestWorldInteraction | `targetId` (ChestId), `action` = "Loot" | 5 / 2 |
+| RequestEquipCosmetic | `instanceId`, `slot` = "Aura", `cosmeticId?` (nil removes) | 6 / 2 |
+
+The server re-derives everything else: ownership, distance (radius + 8 studs of slack), capacity, cooldowns and rewards. Replayed `requestId`s are answered from a per-player LRU cache (D-040). Server → client events implemented: `PlayerState` (full projection, debounced) and `PersonalWorldSync` (that player's egg spawns only).
 
 ## 7. Server → client events (planned)
 
