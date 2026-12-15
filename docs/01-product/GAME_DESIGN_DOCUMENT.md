@@ -40,7 +40,7 @@ All Phase 1 design areas.
 | Evolution | 5 stages long-term; Baby/Juvenile/Adult in MVP; level caps 10/25/40; Essence + Glimmer Stones + Coins + mastery | [EVOLUTION_SYSTEM](../02-game-design/EVOLUTION_SYSTEM.md) |
 | Cosmetics | Power-neutral; universal account-wide unlocks; 20 MVP cosmetics all earnable | [COSMETIC_SYSTEM](../02-game-design/COSMETIC_SYSTEM.md) |
 | Worlds | 5 worlds long-term; only Green Valley in MVP | [WORLD_DESIGN](../02-game-design/WORLD_DESIGN.md) |
-| Green Valley | 9 zones, 6 stations/NPC hubs, 12 Glimmer Nests, 20 puzzles, boss arena, 4 expansion hooks | [GREEN_VALLEY](../02-game-design/GREEN_VALLEY.md) |
+| Green Valley | 9 zones, 8 stations & NPCs, 12 Glimmer Nests, 20 puzzles, boss arena, 4 expansion hooks | [GREEN_VALLEY](../02-game-design/GREEN_VALLEY.md) |
 | Player progression | Level cap 30; unlocks; achievements; titles; collection milestones; timeline | [PLAYER_PROGRESSION](../02-game-design/PLAYER_PROGRESSION.md) |
 | Economy | Coins + 3 non-currency resources; ~1,750 Coins/h steady; sinks ≈ 30+ h; server-authoritative | [GAME_ECONOMY](../02-game-design/GAME_ECONOMY.md) |
 | Multiplayer | Hybrid ownership; personal puzzle state; equal boss rewards; no PvP | [MULTIPLAYER_DESIGN](../02-game-design/MULTIPLAYER_DESIGN.md) |

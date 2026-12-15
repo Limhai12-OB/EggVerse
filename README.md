@@ -14,7 +14,16 @@ EggVerse is a multiplayer Roblox adventure where players explore mysterious worl
 
 ## Project status
 
-**Phase 1 (Game Design & Product Foundation) is documented and awaiting project owner review.** No gameplay code, technical infrastructure or final assets exist yet, and no gameplay feature has been implemented. See [PROJECT_STATUS](docs/05-management/PROJECT_STATUS.md).
+**Phase 2 (Technical Architecture) and Phase 3 (Project Initialization) are complete and awaiting project owner review.** Phase 1 design docs are complete. The repository contains the Rojo project, a pinned toolchain, and foundation code: bootstrap, lifecycle, logging, environment detection, typed network contracts with a security guard, a readiness handshake, persistence primitives (in-memory only), content data with validation, plus Lune tests and CI. **No gameplay feature has been implemented yet:** no currency transactions, hatching, evolution or monetization, and no player data is saved. See [PROJECT_STATUS](docs/05-management/PROJECT_STATUS.md).
+
+## Quick start
+
+```bash
+# once per machine: install Rokit 1.2.0 (see docs/07-engineering/DEVELOPMENT_SETUP.md)
+rokit install            # rojo 7.7.1 · stylua 2.6.0 · selene 0.33.0 · lune 0.11.2 · luau-lsp 1.70.1
+scripts/check.sh         # format · lint · strict typecheck · tests · build (same as CI)
+rojo serve               # then Studio → Plugins → Rojo → Connect
+```
 
 ## MVP at a glance
 
@@ -52,10 +61,29 @@ Excluded from MVP: trading, breeding, large open worlds, ranked PvP, marketplace
 | | [DECISION_LOG](docs/05-management/DECISION_LOG.md) | EV-MGT-002 | Decisions and reasoning |
 | | [RISK_REGISTER](docs/05-management/RISK_REGISTER.md) | EV-MGT-003 | Risks and mitigations |
 | | [OPEN_QUESTIONS](docs/05-management/OPEN_QUESTIONS.md) | EV-MGT-004 | Unresolved decisions with recommendations |
+| **06 Architecture** | [SYSTEM_ARCHITECTURE](docs/06-architecture/SYSTEM_ARCHITECTURE.md) | EV-ARC-001 | Topology, layers, trust boundaries, stack, working assumptions (start here) |
+| | [CLIENT_ARCHITECTURE](docs/06-architecture/CLIENT_ARCHITECTURE.md) | EV-ARC-002 | Controllers, UI, localization, accessibility |
+| | [SERVER_ARCHITECTURE](docs/06-architecture/SERVER_ARCHITECTURE.md) | EV-ARC-003 | Lifecycle and the 16 services |
+| | [DATA_MODEL](docs/06-architecture/DATA_MODEL.md) | EV-ARC-004 | Profile schema v1, limits, migrations |
+| | [DATA_PERSISTENCE](docs/06-architecture/DATA_PERSISTENCE.md) | EV-ARC-005 | DataStores, session locking, saves, recovery |
+| | [NETWORK_CONTRACTS](docs/06-architecture/NETWORK_CONTRACTS.md) | EV-ARC-006 | Request/event contracts |
+| | [SECURITY_ARCHITECTURE](docs/06-architecture/SECURITY_ARCHITECTURE.md) | EV-ARC-007 | Threat model and controls |
+| | [ABILITY_FRAMEWORK](docs/06-architecture/ABILITY_FRAMEWORK.md) | EV-ARC-008 | Verbs, interactables, Two-Solution validation |
+| | [WORLD_ARCHITECTURE](docs/06-architecture/WORLD_ARCHITECTURE.md) | EV-ARC-009 | Place, tags, streaming, Studio vs Rojo |
+| | [ASSET_PIPELINE](docs/06-architecture/ASSET_PIPELINE.md) | EV-ARC-010 | Rigs, naming, import, licensing |
+| | [PERFORMANCE_STRATEGY](docs/06-architecture/PERFORMANCE_STRATEGY.md) | EV-ARC-011 | Provisional budgets and techniques |
+| | [ADR index](docs/06-architecture/ADR/README.md) | — | Architecture decision records ADR-0001…0010 |
+| **07 Engineering** | [DEVELOPMENT_SETUP](docs/07-engineering/DEVELOPMENT_SETUP.md) | EV-ENG-001 | Install, commands, troubleshooting |
+| | [PROJECT_STRUCTURE](docs/07-engineering/PROJECT_STRUCTURE.md) | EV-ENG-002 | Repository and code layout |
+| | [ROBLOX_STUDIO_INTEGRATION](docs/07-engineering/ROBLOX_STUDIO_INTEGRATION.md) | EV-ENG-003 | Studio/Rojo split, manual steps |
+| | [CODING_STANDARDS](docs/07-engineering/CODING_STANDARDS.md) | EV-ENG-004 | Luau style and rules |
+| | [TESTING_STRATEGY](docs/07-engineering/TESTING_STRATEGY.md) | EV-ENG-005 | Test layers, Lune harness |
+| | [CI_CD](docs/07-engineering/CI_CD.md) | EV-ENG-006 | GitHub Actions pipeline |
+| | [VERTICAL_SLICE_PLAN](docs/07-engineering/VERTICAL_SLICE_PLAN.md) | EV-ENG-007 | Next milestone (M0.5) |
 
 ## Conventions
 
-- **Requirement tags:** **[C] Confirmed** means it was stated in the Phase 1 project brief. **[P] Provisional** means it is a design recommendation pending owner review and/or playtesting.
+- **Requirement tags:** **[C] Confirmed** means it was stated in a project brief. **[WA] Working assumption** is a provisional Phase 2 assumption awaiting owner confirmation. **[P] Provisional** means it is a design recommendation pending owner review and/or playtesting.
 - **All numeric values are provisional** until validated through playtesting.
 - **Identifiers:** documents `EV-<AREA>-###` · species `CRT-###` · eggs `EGG-<NAME>` · cosmetics `CSM-###` · quests `Q-###` · puzzles `P-##` · nests `N-##` · zones `Z-##` · achievements `ACH-##` · decisions `D-###` · risks `R-###` · open questions `OQ-###`.
 - **Single source of truth.** Each data area has exactly one owning document; other documents link to it rather than repeat it:
@@ -77,10 +105,15 @@ Excluded from MVP: trading, breeding, large open worlds, ranked PvP, marketplace
 ```text
 EggVerse/
 ├── README.md
+├── default.project.json · rokit.toml · stylua.toml · selene.toml
+├── .github/workflows/ci.yml · scripts/check.sh
+├── src/{shared,server,client}/   Luau source (Rojo)
+├── tests/                        Lune unit & smoke tests
+├── assets/                       exported reusable models
 └── docs/
-    ├── 01-product/
-    ├── 02-game-design/
-    ├── 03-experience/
-    ├── 04-business/
-    └── 05-management/
+    ├── 01-product/ … 05-management/   Phase 1 design
+    ├── 06-architecture/               Phase 2 architecture + ADR/
+    └── 07-engineering/                setup, standards, testing, CI, vertical slice
 ```
+
+Details: [PROJECT_STRUCTURE](docs/07-engineering/PROJECT_STRUCTURE.md).

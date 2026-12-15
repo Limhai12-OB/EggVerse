@@ -1,0 +1,30 @@
+# Build outputs
+/build/
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+*.rbxl.lock
+*.rbxlx.lock
+!/assets/**/*.rbxm
+!/assets/**/*.rbxmx
+
+# Generated tooling files
+sourcemap.json
+roblox.yml
+/.luau-lsp/
+
+# Wally (not used yet; reserved)
+/Packages/
+/ServerPackages/
+/DevPackages/
+
+# OS / editor
+.DS_Store
+*.swp
+
+# Secrets (never commit)
+.env
+*.env
+*.pem
+open-cloud-*.key

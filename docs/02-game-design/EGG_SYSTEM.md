@@ -112,7 +112,7 @@ Quest reward eggs are specified in [QUEST_AND_EVENT_SYSTEM](QUEST_AND_EVENT_SYST
 
 ### 8.1 Egg inventory [P]
 
-- Capacity: **50 eggs** (MVP). Eggs stack by type in the UI but are stored individually (for future per-egg properties).
+- Capacity: **50 eggs** (MVP). Eggs are stored as a **count per egg type** (ADR-0005); per-egg instances will be introduced only if eggs gain per-egg properties (e.g., seasonal shells), via a schema migration.
 - When full: world eggs display a "Bag full" indicator and remain in the world (not lost). The HUD shows a prompt guiding to the Hatchery.
 - Eggs cannot be deleted accidentally: no "discard" in MVP.
 

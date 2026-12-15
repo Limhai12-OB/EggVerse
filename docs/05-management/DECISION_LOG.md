@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document ID | EV-MGT-002 |
-| Version | 0.1.0 |
+| Version | 0.2.0 |
 | Status | Draft — Pending Owner Review |
 | Last updated | 2026-12-15 |
 
@@ -13,7 +13,7 @@ Record significant design decisions, alternatives considered, and reasoning, so 
 
 ## 2. Scope
 
-Phase 1 decisions. Status values: **Confirmed** (from brief) · **Proposed** (designer recommendation awaiting owner approval) · **Approved** · **Superseded**.
+Phase 1 and Phase 2 decisions. Status values: **Confirmed** (from brief) · **Proposed** (recommendation awaiting owner approval) · **Working assumption** (provisional, from the Phase 2 brief, awaiting owner review) · **Approved** · **Superseded**.
 
 ## 3. Decisions
 
@@ -40,6 +40,31 @@ Phase 1 decisions. Status values: **Confirmed** (from brief) · **Proposed** (de
 | D-019 | 2026-12-15 | No idle/AFK rewards | Idle income | Pillar 3 (active exploration) and anti-bot | Proposed | CORE_GAMEPLAY, ECONOMY |
 | D-020 | 2026-12-15 | Single source of truth per data domain (see README) | Repeat numbers across docs | Avoids drift and conflicts | Proposed | All |
 | D-021 | 2026-12-15 | Daily boss first-clear bonus & Field Tasks, **no** streak systems or login calendars | Login streak calendar | Avoids manipulative retention | Proposed | QUESTS, PROGRESSION |
+
+### 3.1 Phase 2 working assumptions (provisional — owner review required, **not** confirmed approvals)
+
+Status **Working assumption** = recorded from the Prompt 02 brief so architecture can proceed; the owner may change any of them.
+
+| ID | Date | Decision | Alternatives considered | Reasoning | Status | Affects |
+|---|---|---|---|---|---|---|
+| D-022 | 2026-12-15 | Team: one primary developer assisted by AI coding agents | Small team | Drives small explicit codebase, strong automated checks | Working assumption | All engineering |
+| D-023 | 2026-12-15 | Milestone-based timeline, no fixed release date; vertical slice milestone before full MVP | Fixed date | Quality over date; reduces risk | Working assumption | MVP_SCOPE, ROADMAP |
+| D-024 | 2026-12-15 | Reusable modular models and original placeholder assets | Bespoke final art from the start | Lets gameplay proceed before art; scales species | Working assumption | ASSET_PIPELINE, ART_DIRECTION |
+| D-025 | 2026-12-15 | English launch; all text externalized and localization-ready | Multi-language launch | Lower scope; no rework later | Working assumption | CLIENT_ARCHITECTURE (resolves OQ-009 for MVP) |
+| D-026 | 2026-12-15 | Roblox-native analytics only, minimal data collection | External analytics | Privacy, no backend, young audience | Working assumption | SECURITY, LIVE_OPERATIONS (resolves OQ-015) |
+| D-027 | 2026-12-15 | One Roblox Place for the MVP; additional Places for future worlds only if justified | Place per world/zone | Simplicity, social density | Working assumption | WORLD_ARCHITECTURE, ADR-0006 (resolves OQ-020) |
+| D-028 | 2026-12-15 | Fully free initial MVP; optional paid cosmetics possibly later | Paid cosmetics at launch | Focus on core loop; trust | Working assumption | MONETIZATION (resolves OQ-001 for MVP) |
+| D-029 | 2026-12-15 | 12 players per server, subject to performance testing | 8 / 20 | Matches Phase 1 multiplayer design | Working assumption | PERFORMANCE_STRATEGY (resolves OQ-007 provisionally) |
+| D-030 | 2026-12-15 | No custom external backend for the MVP | Custom web backend/DB | Cost, security, scope | Working assumption | SYSTEM_ARCHITECTURE |
+
+### 3.2 Phase 2 technical decisions (Proposed; details in ADRs)
+
+| ID | Date | Decision | Alternatives considered | Reasoning | Status | Affects |
+|---|---|---|---|---|---|---|
+| D-031 | 2026-12-15 | Environment isolation: Studio uses in-memory data by default; `studio`/`dev`/`prod` DataStore scopes; production only for listed PlaceIds | Single scope | Never touch production data from Studio | Proposed | ADR-0007, DATA_PERSISTENCE |
+| D-032 | 2026-12-15 | Egg inventory stored as counts per egg type (supersedes EGG_SYSTEM §8.1 "stored individually") | Individual egg records | No per-egg properties in MVP | Proposed | ADR-0005, EGG_SYSTEM, DATA_MODEL |
+| D-033 | 2026-12-15 | Toolchain Rojo + Rokit; no framework; native DataStore adapter (ProfileStore fallback); guarded RemoteFunctions; Lune CI tests; strict typing | Knit, ProfileStore, Studio-only tests | See ADR-0001…0004, 0008…0010 | Proposed | Engineering |
+| D-034 | 2026-12-15 | Add a **vertical slice** milestone (M0.5) before full MVP, keeping the full MVP scope | Cut MVP scope | Validates tech and fun early | Proposed | MVP_SCOPE, VERTICAL_SLICE_PLAN |
 
 ## 4. Cross-references
 

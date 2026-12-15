@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ROKIT_VERSION: "1.2.0"
+
+jobs:
+  checks:
+    name: Format · Lint · Typecheck · Test · Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Cache Rokit tools
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.rokit/tool-storage
+            .luau-lsp
+          key: rokit-${{ runner.os }}-${{ env.ROKIT_VERSION }}-${{ hashFiles('rokit.toml') }}
+
+      - name: Install Rokit (official release binary)
+        run: |
+          curl -sSfL "https://github.com/rojo-rbx/rokit/releases/download/v${ROKIT_VERSION}/rokit-${ROKIT_VERSION}-linux-x86_64.zip" -o rokit.zip
+          unzip -q rokit.zip -d rokit-bin
+          ./rokit-bin/rokit self-install
+          echo "$HOME/.rokit/bin" >> "$GITHUB_PATH"
+          rm -rf rokit.zip rokit-bin
+
+      - name: Install pinned tools (rokit.toml)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          rokit authenticate github --token "$GITHUB_TOKEN"
+          rokit install --no-trust-check
+          rojo --version
+          stylua --version
+          selene --version
+          lune --version
+          luau-lsp --version
+
+      - name: Format check (StyLua)
+        run: scripts/check.sh format
+
+      - name: Lint (Selene)
+        run: scripts/check.sh lint
+
+      - name: Type check (luau-lsp, strict)
+        run: scripts/check.sh typecheck
+
+      - name: Unit tests (Lune)
+        run: scripts/check.sh test
+
+      - name: Build place (Rojo)
+        run: scripts/check.sh build
+
+      - name: Upload place artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: EggVerse-place
+          path: build/EggVerse.rbxlx
+          retention-days: 7

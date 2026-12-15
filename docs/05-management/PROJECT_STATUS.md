@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document ID | EV-MGT-001 |
-| Version | 0.1.0 |
+| Version | 0.2.0 |
 | Status | Current |
 | Last updated | 2026-12-15 |
 
@@ -19,12 +19,13 @@ Project-level status across phases.
 
 | Item | Status |
 |---|---|
-| **Phase** | 1 — Game Design & Product Foundation |
-| **State** | ✅ Documentation complete — ⏸ **awaiting project owner review** |
-| Gameplay code | **None.** No gameplay feature has been implemented |
-| Technical infrastructure | None (out of scope for Phase 1) |
-| Final assets | None (out of scope for Phase 1) |
-| Next phase | 2 — Technical Architecture (blocked on owner review) |
+| **Phase** | 2 — Technical Architecture & 3 — Project Initialization |
+| **State** | ✅ Architecture docs + foundation code complete — ⏸ **awaiting project owner review** |
+| Phase 1 | ✅ Complete (design docs); corrections applied in Phase 2 (see §5.1) |
+| Gameplay code | **None.** No gameplay feature (currency, hatching, evolution, monetization) has been implemented |
+| Technical infrastructure | ✅ Rojo project, pinned toolchain (Rokit), bootstrap & lifecycle, logging, environment, typed contracts, readiness handshake, persistence primitives (in-memory), content data + validator, Lune tests, CI workflow |
+| Final assets | None |
+| Next milestone | M0.5 Vertical Slice ([VERTICAL_SLICE_PLAN](../07-engineering/VERTICAL_SLICE_PLAN.md)) — after owner review |
 
 ## 4. Phase 1 deliverables
 
@@ -55,7 +56,7 @@ Project-level status across phases.
 | Management | PROJECT_STATUS | EV-MGT-001 | Current |
 | Management | DECISION_LOG | EV-MGT-002 | 21 decisions (2 confirmed, 19 proposed) |
 | Management | RISK_REGISTER | EV-MGT-003 | 17 risks |
-| Management | OPEN_QUESTIONS | EV-MGT-004 | 24 questions (3 × P1) |
+| Management | OPEN_QUESTIONS | EV-MGT-004 | 24 questions (4 × P1: OQ-007, OQ-009, OQ-015, OQ-020) — Phase 2 adds OQ-025…029 |
 
 ## 5. Consistency review (Phase 1 cross-check)
 
@@ -85,15 +86,29 @@ Project-level status across phases.
 - **Quests vs. nest rewards:** Q-006 and the N-08 first discovery both grant a Glimmer Egg and a Glimmer Stone. This is intentional early generosity; it can be trimmed during tuning.
 - **Boss Phase 3** benefits most from Electric/Ice; Tackle guarantees everyone can contribute, but players without those elements will clear more slowly.
 
+### 5.1 Phase 2 corrections to Phase 1 documents
+
+| Issue | Fix |
+|---|---|
+| PROJECT_STATUS counted 3 P1 questions; OPEN_QUESTIONS has 4 (OQ-007, 009, 015, 020) | Count corrected; OQ-009 marked P1 consistently |
+| GDD said "6 stations/NPC hubs"; GREEN_VALLEY lists 8 stations & NPCs | GDD corrected to 8 |
+| GAME_ECONOMY: achievements "≈ 4,000" Coins; actual sum of PLAYER_PROGRESSION rewards is 4,150 | Corrected; one-time Coins breakdown (≈ 11,450) added |
+| EGG_SYSTEM §8.1: eggs "stored individually" | Changed to counts per type (ADR-0005 / D-032) |
+| Working assumptions from Prompt 02 | Recorded as D-022…D-030 (provisional) and linked from OQ-001/007/009/010/015/020 |
+| Vertical slice milestone | Added to MVP_SCOPE and FEATURE_ROADMAP (D-034), full MVP kept |
+
+Re-verified with scripts (Phase 2): egg tier weights sum to 100 for every egg and variant; species attribute sums match rarity budgets (30/36/42/48/56); every egg pool references existing species of the matching rarity; quest prerequisites exist and are acyclic; quest totals 3,350 Coins / 6,000 PXP / 3,600 CXP; evolution totals 49,800 Coins / 709 Essence / 25 Glimmer Stones; coin cosmetics 18,000; steady-state income 1,745 Coins/h; Two-Solution Rule holds for all main-path puzzles; all Markdown links and anchors resolve.
+
 ## 6. MVP complexity validation summary
 
 See [MVP_SCOPE §6](../01-product/MVP_SCOPE.md#6-complexity-validation). Conclusion: feasible if data persistence and the ability-verb framework come first, art uses a shared rig standard, and the flex list is used if needed. Top risks: art volume (R-001), mobile performance (R-006), ability/puzzle complexity (R-010).
 
 ## 7. Next steps (after owner review)
 
-1. Owner reviews and approves or changes the *Proposed* decisions in the [DECISION_LOG](DECISION_LOG.md).
-2. Owner answers the P1 open questions (OQ-007 team/timeline, OQ-009 text pipeline/localization, OQ-015 analytics, OQ-020 world/place architecture).
-3. Begin **Phase 2 — Technical Architecture**: data schema (players, creatures, eggs, cosmetics), server-authority model, networking for personal instances, the ability-verb component framework, persistence and session locking, performance budgets, tooling and testing strategy.
+1. Owner reviews *Proposed* decisions and *Working assumptions* D-022…D-034 in the [DECISION_LOG](DECISION_LOG.md) and the [ADRs](../06-architecture/ADR/README.md).
+2. Owner confirms or changes the P1 working assumptions (OQ-007, OQ-009, OQ-015, OQ-020).
+3. Owner completes the manual Studio steps in [DEVELOPMENT_SETUP](../07-engineering/DEVELOPMENT_SETUP.md) and confirms the readiness indicator shows "Ready".
+4. Start **M0.5 Vertical Slice**, beginning with PlayerDataService + DataStore adapter ([VERTICAL_SLICE_PLAN](../07-engineering/VERTICAL_SLICE_PLAN.md)).
 
 ## 8. Cross-references
 
@@ -105,4 +120,4 @@ See [MVP_SCOPE §6](../01-product/MVP_SCOPE.md#6-complexity-validation). Conclus
 
 ## 10. Open questions
 
-- See [OPEN_QUESTIONS](OPEN_QUESTIONS.md); P1 items block Phase 2.
+- See [OPEN_QUESTIONS](OPEN_QUESTIONS.md); P1 items now carry working assumptions that let Phase 2 proceed, pending owner confirmation.

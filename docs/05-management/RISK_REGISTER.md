@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document ID | EV-MGT-003 |
-| Version | 0.1.0 |
+| Version | 0.2.0 |
 | Status | Draft — Pending Owner Review |
 | Last updated | 2026-12-15 |
 
@@ -34,8 +34,13 @@ Risks identified in Phase 1. Likelihood/Impact: L / M / H. Owners are roles unti
 | R-013 | Griefing in shared spaces | Design | L | M | Personal state, no collision, no PvP, report tools | Game designer | Mitigated by design |
 | R-014 | Accessibility gaps on console/mobile | UX | M | M | Launch-blocking accessibility checklist; device testing matrix | UX lead | Open |
 | R-015 | Creature/name similarity to existing IP | Legal | M | H | Originality review checklist; name searches | Art lead / Legal | Open |
-| R-016 | Two-Solution Rule constrains level design or is violated late | Design | M | M | Puzzle-solver matrix maintained during greybox; automated check against catalog data | Level designer | Open |
+| R-016 | Two-Solution Rule constrains level design or is violated late | Design | M | M | Puzzle-solver matrix maintained during greybox; automated check implemented (`ContentValidator`, CI) | Level designer | Mitigating |
 | R-017 | Boss too hard solo / too easy at 12 players | Design | M | M | Scaling formula tuning; telemetry by party size | Game designer | Open |
+| R-018 | Custom DataStore session locking has a defect (data loss/duplication) | Technical | M | H | Pure tested lock transforms; fault-injection tests on InMemoryAdapter; dev-experience multi-server tests; ProfileStore fallback (ADR-0004) | Developer | Open |
+| R-019 | Lune Roblox shim diverges from real engine behaviour (false test confidence) | Technical | M | M | Keep engine calls out of rule modules; Studio smoke checks each milestone; evaluate Open Cloud Luau Execution (OQ-026) | Developer | Open |
+| R-020 | Rojo sync accidentally overwrites/deletes Studio-built world content | Technical | L | H | Project maps code roots only (ADR-0002); never map Workspace; place version history; `.rbxm` exports | Developer | Open |
+| R-021 | Single developer + AI agents: review bandwidth and knowledge concentration | Production | M | M | CI gates, ADRs, small PRs, docs as agent context | Owner | Open |
+| R-022 | Studio test accidentally writes to production data | Technical | L | H | In-memory default in Studio; `studio` scope opt-in; production PlaceIds explicit (ADR-0007) | Developer | Open |
 
 ## 4. Cross-references
 

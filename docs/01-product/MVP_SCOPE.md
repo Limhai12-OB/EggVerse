@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document ID | EV-PRD-004 |
-| Version | 0.1.0 |
+| Version | 0.2.0 |
 | Status | Draft — Pending Owner Review |
 | Last updated | 2026-12-15 |
 
@@ -75,6 +75,25 @@ Rating: **L** low · **M** medium · **H** high · **XH** very high (relative en
 | Achievements, titles, milestones | L–M | Event counters | — |
 
 **Assessment [P]:** The MVP is feasible for a small team if (1) the data layer and ability-verb framework are built first, (2) art uses a shared rig standard, and (3) the flex list below is applied if schedule slips. The highest risks are art volume and mobile performance with 36 followers.
+
+## 6a. Vertical slice milestone (M0.5) [P — D-034]
+
+The **full MVP scope above is unchanged.** Before building it, a much smaller vertical slice proves the riskiest technology and the core loop:
+
+| In the slice | Not in the slice |
+|---|---|
+| One small area (part of Sprout Path / Blossom Meadows) | Other zones, boss, Egg Storm, Ranger Trials |
+| One egg type (Meadow Egg) | Other eggs, Hatch Luck UI polish |
+| Three starters (Sproutling, Emberpup, Puddlet) | Other 12 species |
+| One hatching interaction | Batch hatching |
+| One follower creature (equip 1) | 3 slots |
+| One ability (starter ability) + one puzzle (P-01 Bramble Knot, solvable by all 3 starters) | Other puzzles |
+| One cosmetic | Style Studio |
+| Basic inventory and Coins | Evolution, essence, quests beyond a single objective |
+| Real persistence with session locking | — |
+| Minimal HUD | Full UI |
+
+Details and exit criteria: [VERTICAL_SLICE_PLAN](../07-engineering/VERTICAL_SLICE_PLAN.md).
 
 ## 7. Flex list (cut/defer order if needed) [P]
 

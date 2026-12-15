@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document ID | EV-PRD-005 |
-| Version | 0.1.0 |
+| Version | 0.2.0 |
 | Status | Draft — Pending Owner Review |
 | Last updated | 2026-12-15 |
 
@@ -20,15 +20,17 @@ Development phases through launch and the post-launch feature pipeline.
 | Phase | Name | Goal | Exit criteria |
 |---|---|---|---|
 | **1** | Game Design & Product Foundation | This documentation set | Owner review & sign-off; open questions triaged |
-| 2 | Technical Architecture | Architecture, data schema, networking model, tooling, coding standards | Architecture docs approved |
-| 3 | Vertical Slice | Sunrise Village + Sprout Path + Meadows; 3 starters + 3 species; hatch/equip/1 evolution; data persistence | Fun & clarity validated in playtest (incl. mobile) |
+| 2 | Technical Architecture | Architecture, data schema, networking model, tooling, coding standards ([docs/06-architecture](../06-architecture/SYSTEM_ARCHITECTURE.md)) | Architecture docs approved |
+| 3 | Project Initialization | Rojo project, pinned toolchain, bootstrap/lifecycle, contracts, persistence primitives, tests, CI | Foundation checks green; owner review |
+| 3a | **M0.5 Vertical Slice** (D-034) | One small area, one egg type, 3 starters, hatching, 1 follower, 1 ability, 1 puzzle, 1 cosmetic, basic inventory & Coins, real persistence, minimal HUD ([VERTICAL_SLICE_PLAN](../07-engineering/VERTICAL_SLICE_PLAN.md)) | Tech risks retired (persistence, networking, followers on mobile); core loop feels good |
+| 3b | Expanded Slice | Sunrise Village + Sprout Path + Meadows; 3 starters + 3 species; equip/1 evolution | Fun & clarity validated in playtest (incl. mobile) |
 | 4 | MVP Content Build (Alpha) | All MVP features greyboxed then art-passed; boss prototype | All acceptance criteria testable |
 | 5 | Beta | Balance, performance, accessibility, safety review; closed/open beta | KPIs within provisional targets; no S1/S2 bugs |
 | 6 | Launch (v1.0) | Public release | Launch checklist complete |
 
 ```mermaid
 flowchart LR
-  P1[1 Design] --> P2[2 Tech architecture] --> P3[3 Vertical slice] --> P4[4 MVP alpha] --> P5[5 Beta] --> P6[6 Launch v1.0]
+  P1[1 Design] --> P2[2 Tech architecture] --> P3[3 Project init] --> VS[3a Vertical slice M0.5] --> XS[3b Expanded slice] --> P4[4 MVP alpha] --> P5[5 Beta] --> P6[6 Launch v1.0]
   P6 --> V11[v1.1 QoL & cosmetic shop]
   V11 --> V12[v1.2 World 2 Volcano Kingdom]
   V12 --> V13[v1.3 Social: parties, trading study]

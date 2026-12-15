@@ -1,0 +1,7 @@
+# Lints Roblox runtime source (src/). Test files run under Lune and are excluded in scripts/check.sh.
+std = "roblox"
+
+[lints]
+global_usage = "deny"
+shadowing = "warn"
+unused_variable = "warn"

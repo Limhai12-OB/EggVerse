@@ -36,7 +36,7 @@ Coins (primary currency) [C], non-currency resources, sources, sinks, pacing, ca
 | Quests (10) | 50–1,000 (total 3,350) | One-time |
 | Zone discovery | 50 per zone (9) + 300 all zones | One-time |
 | Collection milestones | 200 / 400 / 600 / 800 (total 2,000) | One-time |
-| Achievements | 50–1,000 (≈ 4,000 total) | One-time |
+| Achievements | 50–1,000 (4,150 total) | One-time |
 | Puzzle first solve (P-02, P-05, P-17) | 100 | One-time |
 | Puzzle repeat solve | 25 | Once per puzzle per 20 h |
 | Sparkle Cache | 10–20 | 60 nodes; 10 min personal respawn |
@@ -141,7 +141,7 @@ flowchart LR
 
 | Resource | Total finite demand (MVP) | Approx. hours to meet at target rates | Check |
 |---|---|---|---|
-| Coins | 49,800 (evolutions) + 18,000 (cosmetics) = 67,800 | ~11,000 one-time + ~33 h at 1,750/h → ~30–35 h | ✅ meaningful through long-term loop |
+| Coins | 49,800 (evolutions) + 18,000 (cosmetics) = 67,800 | ~11,450 one-time (quests 3,350 · zones 750 · milestones 2,000 · achievements 4,150 · puzzles 300 · trials 900) + ~32 h at 1,745/h → ~30–35 h | ✅ meaningful through long-term loop |
 | Essence | 709 (all to Adult) | ~55–65/h → ~11–13 h | ✅ not the bottleneck |
 | Glimmer Stones | 25 | 16 one-time + 2/day (+ repeats) → ~5 days of daily clears | ✅ gentle daily gate for Adults only |
 
