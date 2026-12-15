@@ -78,7 +78,7 @@ Failure signatures: `[ERROR][Server] Content validation problem=…` followed by
 | 8 | Data safety | Output shows `persistence=Memory`; no DataStore requests/warnings |
 | 9 | Cleanup | Stop the test; Rojo still connected; no edits made to synced scripts in Studio |
 
-Record the result (date, Studio version, pass/fail per row) in PROJECT_STATUS. **Status (2026-12-15):** rows 1, 6, 7, 8, 9 and the §4.2 output verified by Claude Code via the Studio MCP server in a single-player playtest, plus the fail-closed boot path ([PROJECT_STATUS §3.1](../05-management/PROJECT_STATUS.md#31-studio-runtime-verification-prompt-021--2026-12-15)). Rows 2–5 need two clients and remain an owner step.
+Record the result (date, Studio version, pass/fail per row) in PROJECT_STATUS. **Status (2026-12-15):** single-client parts of rows 1, 6, 7, 8, 9, the §4.2 output, server-side player leave and the fail-closed boot are verified by Claude Code via the Studio MCP server on `places/EggVerse-dev.rbxl` ([PROJECT_STATUS §3.1–3.2](../05-management/PROJECT_STATUS.md#32-final-foundation-acceptance-prompt-022--2026-12-15)). Rows 2–5 and the cross-player half of row 6 need two clients and remain an owner step ([§3.2.1](../05-management/PROJECT_STATUS.md#321-remaining-manual-multiplayer-checks-owner)).
 
 ## 5. Publishing
 

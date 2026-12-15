@@ -75,7 +75,7 @@ Studio MCP generation tools (`generate_mesh`, `generate_material`, `generate_pro
 ## 9. Backup & recovery of Studio-managed content
 
 - Before any agent-driven world change: `save_place` (local) and, for published dev places, rely on Roblox place version history.
-- Local development place file: `places/EggVerse-dev.rbxl` (git-ignored; never committed) — reproducible baseline is `rojo build` + the latest saved place.
+- Local development place file: `places/EggVerse-dev.rbxl` (git-ignored; never committed; created 2026-12-15, saveable via MCP `save_place`) — reproducible baseline is `rojo build` + the latest saved place. Back it up outside the repo before large world changes.
 - Reusable models are exported as `.rbxm` into `assets/` and committed.
 - Not every Studio change is undoable via MCP — save first, change second.
 
@@ -94,7 +94,9 @@ No publishing by agents. Publishing the development place to a **private** dev e
 - No multi-client playtest tool; no MCP control of the Rojo plugin connection.
 - Tool set varies by Studio version (README lists tools not on the docs page) — check `/mcp`.
 - Studio runtime behaviour is not covered by CI; record manual/MCP results explicitly.
-- `save_place` cannot do a first save of a never-saved place (returns *NeedsUserAction*); the owner saves once via *File → Save to File*.
+- `save_place` cannot do a first save of a never-saved place (returns *NeedsUserAction*); the owner saves once via *File → Save to File*. Since 2026-12-15 `places/EggVerse-dev.rbxl` exists and `save_place` writes it directly (`Saved` / `NotNeeded`).
+- Several Studio windows may be open: always pick the `studio_id` whose `file` is `EggVerse-dev.rbxl`.
+- Rojo live-sync probe: append a comment to a file in `src/`, check the Studio `Source`, then `git checkout` the file and re-check.
 - `screen_capture` works during a playtest and shows the player viewport including ScreenGuis.
 - Sync check recipe: hash every `LuaSourceContainer.Source` under the three Rojo roots with `execute_luau` (Edit) and compare with the same hash over `src/` — confirms Studio matches Git exactly.
 - Testing a failure path: change the file in `src/`, let Rojo sync, playtest, then `git checkout` the file and re-verify the checksum; never edit the synced script in Studio.

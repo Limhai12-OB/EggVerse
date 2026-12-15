@@ -20,12 +20,13 @@ Project-level status across phases.
 | Item | Status |
 |---|---|
 | **Phase** | 2 — Technical Architecture & 3 — Project Initialization |
-| **State** | ✅ Architecture docs + foundation code complete — ⏸ **awaiting project owner review** |
+| **State** | ✅ Architecture docs + foundation code complete and verified in Studio — ⏸ **awaiting owner two-client test + owner review** |
 | Phase 1 | ✅ Complete (design docs); corrections applied in Phase 2 (see §5.1) |
 | Gameplay code | **None.** No gameplay feature (currency, hatching, evolution, monetization) has been implemented |
 | Technical infrastructure | ✅ Rojo project, pinned toolchain (Rokit), bootstrap & lifecycle, logging, environment, typed contracts, readiness handshake, persistence primitives (in-memory), content data + validator, Lune tests, CI workflow |
 | Final assets | None |
-| Foundation verification (Prompt 02.1) | ✅ **Complete 2026-12-15.** Checks green (107 tests), Rojo build + live sync verified byte-for-byte in Studio, Studio MCP connected, single-player Studio playtests passed (happy path, security, fail-closed boot) — see §3.1. ⏳ Two-player test (§4.3 rows 2–5) still needs the owner: no MCP multi-client tool |
+| Foundation verification (Prompt 02.1) | ✅ Complete 2026-12-15 — §3.1 |
+| Foundation acceptance (Prompt 02.2) | ✅ **Accepted for single-player / agent-verifiable scope 2026-12-15** — local place file `places/EggVerse-dev.rbxl`, MCP connection, live Rojo sync, MCP saving, playtests all pass (§3.2). ⏳ **Open: two-client multiplayer checks** (§3.2.1, owner) |
 | Next milestone | M0.5 Vertical Slice ([VERTICAL_SLICE_PLAN](../07-engineering/VERTICAL_SLICE_PLAN.md)) — after owner review |
 
 ### 3.1 Studio runtime verification (Prompt 02.1) — 2026-12-15
@@ -48,6 +49,39 @@ Run by Claude Code through the official Roblox Studio MCP server (`Roblox_Studio
 Non-EggVerse output seen in every run (not failures): Studio's Assistant plugin notice "plugin version changed … restart Roblox Studio" (Studio auto-updated; restart Studio at the next convenient time), and `ContentId: rbxassetid://203785492 failed due to: Asset type does not match requested type` ×3 after character spawn — the ID is not referenced by any instance in the place, so it comes from loading the test avatar.
 
 Not covered by MCP (owner): §4.3 rows 2–5 (two clients, client isolation, leave & rejoin) need *Test → Clients and Servers*. The place has never been saved (`save_place` needs a first manual *File → Save to File* as `places/EggVerse-dev.rbxl`); no world changes were made, so nothing was lost.
+
+### 3.2 Final foundation acceptance (Prompt 02.2) — 2026-12-15
+
+Studio **0.751.0.7511587**, instance `EggVerse-dev.rbxl` (local file, PlaceId 0, never published), `rojo serve` 7.7.1. Same method as §3.1.
+
+| # | Check | Result |
+|---|---|---|
+| A-1 | Local place file | ✅ `places/EggVerse-dev.rbxl` exists (valid binary `<roblox!` header, ~119 KB); `*.rbxl` and `*.rbxl.lock` are git-ignored; nothing under `places/` is tracked |
+| A-2 | MCP connection | ✅ `list_roblox_studios` shows the instance with `file: EggVerse-dev.rbxl`, Edit mode |
+| A-3 | Place contents | ✅ 37/37 synced scripts byte-identical to `src/`; no other scripts; Workspace = Camera, Baseplate, Terrain, SpawnLocation; `EggVerseStudioDataStoreOptIn` unset |
+| A-4 | Rojo live sync into this place | ✅ probe comment appended to `src/shared/Util/DeepFreeze.luau` appeared in Studio within ~3 s; `git checkout` revert synced back to the original checksum |
+| A-5 | Saving through MCP | ✅ `save_place` → `Saved` to `/…/places/EggVerse-dev.rbxl` (file mtime updated); a second call → `NotNeeded` (no unsaved changes) |
+| A-6 | Boot output (§4.2) | ✅ all expected lines in order, once; no EggVerse `[ERROR]`; Assistant-plugin notice from §3.1 gone after the Studio restart |
+| A-7 | Server / client state | ✅ `EggVerseServerReady=true`, `Environment=Studio`, one `EggVerseRemotes` folder with only `Handshake`; one `EggVerseDevReadiness`; green badge (screenshot) |
+| A-8 | Rate limit + validation | ✅ 5 ok → 15 `RateLimited`; NaN, ±inf, string, extra key → `InvalidPayload`; 999 → `ProtocolMismatch`; ok again after refill |
+| A-9 | Player leave (server side) | ✅ `Player:Kick()` from the server: `PlayerRemoving` fires (rate-limit bucket `forget` path), 0 players left, server stays ready, remotes intact, no errors |
+| A-10 | Edit-mode isolation | ✅ after stopping, the edit DataModel has no `EggVerseRemotes` and no readiness attributes — runtime state is never saved into the place |
+| A-11 | Fail-closed boot | ✅ verified in §3.1 (V-9); code unchanged since |
+| A-12 | Repository checks | ✅ `scripts/check.sh`: format, lint, strict typecheck, 107/107 tests, Rojo build |
+
+#### 3.2.1 Remaining manual multiplayer checks (owner)
+
+The Studio MCP server has no multi-client playtest tool, so these rows of [ROBLOX_STUDIO_INTEGRATION §4.3](../07-engineering/ROBLOX_STUDIO_INTEGRATION.md#43-two-player-smoke-test-test-tab--clients-and-servers--2-players--start) are **unresolved** and need *Test → Clients and Servers → 2 Players*:
+
+| Row | Check | Why it needs two clients |
+|---|---|---|
+| 2 | Both clients' badges turn green; `Handshake complete attempt=1` in each | Per-client output windows |
+| 3 | Exactly one `EggVerseRemotes.Handshake` with two players connected | Server with >1 player |
+| 4 | Each client sees only its own `EggVerseDevReadiness` | Cross-client isolation |
+| 5 | Close Player2, restart with 2 players: no errors, both ready | Real client disconnect + rejoin (A-9 covers only the server-side leave) |
+| 6 (second half) | Player1 spamming does not rate-limit Player2 | Per-player buckets across two clients (covered by Lune tests, not yet observed at runtime) |
+
+Housekeeping: a second Studio window still has the pre-rename place (`Place1.rbxl`, stale `places/Place1.rbxl.lock`). Close it without saving so that nothing writes a second copy; agents act only on `EggVerse-dev.rbxl`.
 
 ## 4. Phase 1 deliverables
 
@@ -129,7 +163,7 @@ See [MVP_SCOPE §6](../01-product/MVP_SCOPE.md#6-complexity-validation). Conclus
 
 1. Owner reviews *Proposed* decisions and *Working assumptions* D-022…D-034 in the [DECISION_LOG](DECISION_LOG.md) and the [ADRs](../06-architecture/ADR/README.md).
 2. Owner confirms or changes the P1 working assumptions (OQ-007, OQ-009, OQ-015, OQ-020).
-3. Owner runs the two-player test ([ROBLOX_STUDIO_INTEGRATION §4.3](../07-engineering/ROBLOX_STUDIO_INTEGRATION.md#43-two-player-smoke-test-test-tab--clients-and-servers--2-players--start) rows 2–5) and saves the place locally as `places/EggVerse-dev.rbxl` (single-player Studio verification is done, §3.1).
+3. Owner runs the two-client checks in §3.2.1 and records pass/fail there; closes the stale `Place1.rbxl` Studio window.
 4. Start **M0.5 Vertical Slice**, beginning with PlayerDataService + DataStore adapter ([VERTICAL_SLICE_PLAN](../07-engineering/VERTICAL_SLICE_PLAN.md)).
 
 ## 8. Cross-references
