@@ -41,6 +41,14 @@ function ConnectionController.start(_self: any, ctx: ClientContext)
 	local logger = ctx.logger:child("ConnectionController")
 	local handshakeConfig = ctx.config.handshake
 
+	-- Non-production servers publish boot failures; fail fast instead of waiting for remotes that never come.
+	local bootError = ReplicatedStorage:GetAttribute(ctx.config.attributes.serverBootError)
+	if bootError ~= nil then
+		logger:warn("Server reported a boot failure", { err = tostring(bootError) })
+		setState({ status = "Failed", code = "NotReady" })
+		return
+	end
+
 	local folder = ReplicatedStorage:WaitForChild(ctx.config.remotesFolderName, handshakeConfig.remotesTimeoutSeconds)
 	if folder == nil then
 		logger:warn("Remotes folder not found")

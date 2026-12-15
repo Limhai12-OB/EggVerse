@@ -34,15 +34,51 @@ Never edit synced scripts inside Studio while `rojo serve` is connected — chan
 
 ## 4. Verifying the foundation in Studio
 
-1. `rojo serve` → Studio *Rojo → Connect*.
-2. Play (F5). Expected Output (Studio, debug level):
-   - `[EggVerse][INFO][Server] Booting environment=Studio persistence=Memory …`
-   - `[EggVerse][WARN][Server] Foundation build: player data is not loaded or saved yet (PlayerDataService pending)` (expected warning)
-   - `[EggVerse][INFO][Client/ConnectionController] Handshake complete attempt=1`
-3. Bottom-left badge: green *EggVerse 0.2.0 • Studio • server ready ✓* (hidden automatically in Production).
-4. *Test → Start* with 2 players: both show server ready.
+### 4.1 Connect
 
-> These Studio checks have **not** been run by the agent (no Studio automation); they are for the owner.
+1. Terminal, in the repository root: `rojo serve` → prints `Rojo server listening: Address: localhost Port: 34872`.
+2. Open Roblox Studio → open your EggVerse development place (or a new **Baseplate** for a first test; do not publish it).
+3. *Plugins* tab → **Rojo** → host `localhost`, port `34872` → **Connect**. Accept the sync preview.
+4. Explorer now shows `ReplicatedStorage.Shared`, `ServerScriptService.Server` (Script `Main`), `StarterPlayer.StarterPlayerScripts.Client` (LocalScript `Main`). Workspace is unchanged.
+5. Leave *Game Settings → Security → Enable Studio Access to API Services* **off**, and do **not** add `EggVerseStudioDataStoreOptIn`: persistence stays in memory.
+
+### 4.2 Expected Output on Play (F5)
+
+Exact lines produced by the code (Studio logs at `debug`; order may interleave between server and client):
+
+```text
+[EggVerse][INFO][Server] Booting environment=Studio persistence=Memory version=0.2.0
+[EggVerse][WARN][Server] Foundation build: player data is not loaded or saved yet (PlayerDataService pending)   ← expected warning
+[EggVerse][INFO][Server] Content validated
+[EggVerse][DEBUG][Server/Lifecycle] Initialized module=NetworkService
+[EggVerse][DEBUG][Server/Lifecycle] Initialized module=ReadinessService
+[EggVerse][INFO][Server/NetworkService] Remotes published count=1
+[EggVerse][INFO][Server/ReadinessService] Server ready environment=Studio
+[EggVerse][DEBUG][Client/Lifecycle] Initialized module=ConnectionController
+[EggVerse][DEBUG][Client/Lifecycle] Initialized module=ReadinessController
+[EggVerse][INFO][Client/ConnectionController] Handshake complete attempt=1
+```
+
+Readiness indicator (bottom-left, dev environments only): grey *EggVerse 0.2.0 • Studio • connecting…* → green **EggVerse 0.2.0 • Studio • server ready ✓**.
+Explorer → ReplicatedStorage attributes: `EggVerseServerReady = true`, `EggVerseEnvironment = Studio`; folder `EggVerseRemotes` contains RemoteFunction `Handshake`.
+
+Failure signatures: `[ERROR][Server] Content validation problem=…` followed by `Boot failed err="Content validation failed (…)"`, attribute `EggVerseBootError` set, no `EggVerseRemotes`, badge red *connection failed (NotReady)*. Any `[ERROR]` line means the test failed.
+
+### 4.3 Two-player smoke test (*Test* tab → Clients and Servers → **2 Players** → Start)
+
+| # | Check | Pass when |
+|---|---|---|
+| 1 | Server window Output | Lines of §4.2 (server part) appear exactly once; no `[ERROR]` |
+| 2 | Each client window | Badge turns green "server ready ✓" within ~5 s; `Handshake complete attempt=1` |
+| 3 | Server Explorer | `ReplicatedStorage.EggVerseRemotes.Handshake` exists once; `EggVerseServerReady = true` |
+| 4 | Client isolation | Each client has only its own `PlayerGui.EggVerseDevReadiness` |
+| 5 | Leave & rejoin | Close Player2's window, start again with 2 players: no errors, both ready |
+| 6 | Remote spam (client command bar, Player1) | `for i=1,20 do print(game.ReplicatedStorage.EggVerseRemotes.Handshake:InvokeServer({protocolVersion=1}).ok) end` → first calls `true`, then `false` (RateLimited); server stays healthy, Player2 unaffected |
+| 7 | Bad payload (client command bar, wait ~10 s after row 6 for the rate limit to refill) | `print(game.ReplicatedStorage.EggVerseRemotes.Handshake:InvokeServer({protocolVersion=0/0}).code)` → `InvalidPayload`; `…InvokeServer({protocolVersion=999}).code` → `ProtocolMismatch` |
+| 8 | Data safety | Output shows `persistence=Memory`; no DataStore requests/warnings |
+| 9 | Cleanup | Stop the test; Rojo still connected; no edits made to synced scripts in Studio |
+
+Record the result (date, Studio version, pass/fail per row) in PROJECT_STATUS. **Status: not yet run** — the agent cannot operate Studio.
 
 ## 5. Publishing
 

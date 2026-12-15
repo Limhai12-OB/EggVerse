@@ -20,7 +20,7 @@ Define the server bootstrap, service lifecycle and the 16 proposed logical servi
 `Main.server.luau`:
 1. Resolve environment (`Shared/Config/Environment`) and persistence plan.
 2. Create the root logger; log version/environment/persistence.
-3. In non-production, run `ContentValidator` and log any content errors.
+3. **Content gate (all environments)** via `BootGate.checkContent`: any validator problem — or a validator/content module that throws — logs each problem, publishes `EggVerseBootError` (non-production) and **stops the boot before the lifecycle runs**. No remotes are created and the server never becomes ready.
 4. Build the context `{ logger, config, environment, persistencePlan, get(name) }`.
 5. `Lifecycle.run(services, context)`:
    - resolves a **stable topological order** (dependencies first, registration order as tie-breaker);
@@ -28,6 +28,7 @@ Define the server bootstrap, service lifecycle and the 16 proposed logical servi
    - runs every `init` synchronously (no yielding; register handlers, create instances);
    - then spawns every `start` (may yield: connect events, begin loops).
 6. On init failure: boot aborts, `EggVerseServerReady` stays `false`, and in non-production the error is exposed as `EggVerseBootError` for the dev indicator.
+7. **Readiness** is granted by the bootstrap (`ReadinessService:markReady`) only when `BootGate.checkLifecycle` confirms every service initialized and no `start` failed synchronously. Until then the handshake answers `NotReady`. (A `start` that yields and fails later is logged by Lifecycle; services with yielding startup must report their own readiness once gameplay services exist.)
 
 **Rules for services**
 - A service is a module table `{ name, dependencies, init, start, ...public methods }`.

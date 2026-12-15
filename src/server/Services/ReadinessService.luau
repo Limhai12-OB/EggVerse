@@ -56,7 +56,10 @@ function ReadinessService.init(_self: any, ctx: ServerContext)
 	)
 end
 
-function ReadinessService.start(_self: any, ctx: ServerContext)
+function ReadinessService.start(_self: any, _ctx: ServerContext) end
+
+-- Called by the bootstrap only after BootGate confirms every service initialized and started.
+function ReadinessService.markReady(_self: any, ctx: ServerContext)
 	ready = true
 	ReplicatedStorage:SetAttribute(ctx.config.attributes.serverEnvironment, ctx.environment)
 	ReplicatedStorage:SetAttribute(ctx.config.attributes.serverReady, true)
