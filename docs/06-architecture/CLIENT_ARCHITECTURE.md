@@ -57,6 +57,8 @@ Any client-side prediction is **cosmetic only** and is reconciled when the serve
 
 ## 7. UI architecture [P]
 
+**Implemented layering (Prompt 04):** see [UI_ARCHITECTURE](UI_ARCHITECTURE.md): theme tokens → components → pure view models → widgets/panels → HudController composition.
+
 - Plain Roblox UI instances built by small UI modules (`src/client/UI/*`), one module per screen/component, each returning `{ mount, update, destroy }`. No UI framework is introduced until a screen's complexity justifies one (revisit at the vertical slice; candidates must be maintained, MIT-licensed, Wally-installable).
 - Layout uses `UIScale` driven by the text-scale setting, `UIListLayout`/`UIGridLayout`, safe-area aware anchors (`ScreenGui.ScreenInsets`), minimum 44 pt touch targets.
 - Gamepad: `GuiService.SelectedObject` navigation with explicit `NextSelection*` where automatic selection is wrong.

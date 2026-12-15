@@ -197,10 +197,18 @@ local function step(dt: number)
 			local alpha = 1 - math.exp(-dt * 7)
 			nextPosition = current:Lerp(target, alpha)
 		end
-		local moving = (nextPosition - current).Magnitude / math.max(dt, 1 / 240) > 2
-		local facing = root.CFrame.LookVector
-		local lookTarget = nextPosition + Vector3.new(facing.X, 0, facing.Z)
-		follower.cframe = CFrame.lookAt(nextPosition, lookTarget)
+		local travel = nextPosition - current
+		local moving = travel.Magnitude / math.max(dt, 1 / 240) > 2
+		-- Face the way it walks while moving, the owner's facing at rest; turn smoothly.
+		local facing = if moving then Vector3.new(travel.X, 0, travel.Z) else root.CFrame.LookVector
+		facing = Vector3.new(facing.X, 0, facing.Z)
+		if facing.Magnitude < 1e-3 then
+			facing = follower.cframe.LookVector
+		end
+		local desired = CFrame.lookAt(nextPosition, nextPosition + facing.Unit)
+		local turnAlpha = if (target - current).Magnitude > SNAP_DISTANCE then 1 else 1 - math.exp(-dt * 10)
+		local rotation = follower.cframe.Rotation:Lerp(desired.Rotation, turnAlpha)
+		follower.cframe = CFrame.new(nextPosition) * rotation
 
 		local offsetY = 0
 		if not reduced then

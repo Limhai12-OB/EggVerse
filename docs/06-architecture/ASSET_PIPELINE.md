@@ -54,6 +54,29 @@ How 3D models, rigs, animations, textures, audio and VFX are created, named, imp
 
 Use Roblox-uploaded audio the experience owner has rights to (own creations or Roblox-licensed library). Track every third-party asset in `assets/LICENSES.md` (created when the first third-party asset is added): name, source, license, creator, date.
 
-## 7. Open questions
+## 7. Placeholder audio (Prompt 04, D-047)
+
+The slice plays **Roblox built-in engine sounds** only (`rbxasset://sounds/…`, shipped with the client, no upload, no third-party rights). Creator Store results were rejected: their uploaders could not be verified and several were clearly ripped from commercial games. Original audio replaces the slots in `AssetManifest.sounds` (eggCollect, hatchCrack, hatchReveal, reward, ability, error, uiClick) without code changes; `Art/Sfx.luau` plays them through the Audio API (AudioPlayer → Wire → AudioDeviceOutput) with a `PlayLocalSound` fallback.
+
+## 8. Asset manifest and Blender readiness (Prompt 04, D-048)
+
+`src/shared/Content/AssetManifest.luau` maps gameplay ids to visual assets. Gameplay code only ever uses ids (`CRT-001`, `EGG-MEADOW`, `CSM-011`); replacing a procedural model with a Blender model changes **only** the manifest and Studio content.
+
+| Convention | Value |
+|---|---|
+| Runtime folder (Studio-managed, not in Rojo) | `ReplicatedStorage.EggVerseAssets.<folder>.<modelName>`, e.g. `EggVerseAssets.Creatures.Sproutling` |
+| Switch | manifest entry `source = "Procedural"` → `"Imported"`; missing/invalid imported model → procedural fallback; unknown species → placeholder |
+| Root | a `BasePart` named `Root` at the model's feet-centre; the model's pivot = Root |
+| Scale | creature height ≈ `heightStuds` (2.4 studs, follower scale applied at runtime) |
+| Facing | front faces **−Z** (Roblox `LookVector`) |
+| Attachments (on Root) | `Aura` (cosmetic emitters), `Overhead` (labels), `Mouth` (ability VFX) |
+| Animation slots | `Idle`, `Walk`, `Ability`, `Celebrate` (AnimationController + Animator; ids in the manifest, not in code) |
+| Collision | the client forces every part `Anchored`, `CanCollide/CanTouch/CanQuery = false`, `Massless` — followers never block players |
+| Textures | ≤ 1024², PBR SurfaceAppearance optional; low-poly flat colours preferred (ART_DIRECTION) |
+| Ownership | meshes, images and animations uploaded by the experience owner (never by an agent) |
+
+`Client.spec` checks the manifest: every slice species/egg/cosmetic has an entry, keys are unique, unknown ids fall back to the placeholder.
+
+## 9. Open questions
 
 - None new (art style questions remain in Phase 1 ART_DIRECTION).

@@ -41,6 +41,7 @@ local controllers: { any } = {
 	require(script.Parent.Controllers.HudController),
 	require(script.Parent.Controllers.EggController),
 	require(script.Parent.Controllers.WorldController),
+	require(script.Parent.Controllers.SignController),
 }
 
 local registry: { [string]: any } = {}

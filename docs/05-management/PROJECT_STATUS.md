@@ -19,8 +19,8 @@ Project-level status across phases.
 
 | Item | Status |
 |---|---|
-| **Phase** | M0.5 — First playable vertical slice (Prompt 03) |
-| **State** | ✅ Vertical slice implemented and playtested single-player in Studio (§3.3) — ⏸ **stopped for owner review; multiplayer checks open (§3.3.4)**. Not continuing to the full MVP without approval |
+| **Phase** | M0.5 — Vertical slice refinement and QA (Prompt 04) |
+| **State** | ✅ Slice refined and re-verified single-player in Studio (§3.4) — **conditionally accepted**: live multiplayer checks (§3.4.6) are an owner step. ⏸ Stopped after Prompt 04; Prompt 05 needs owner approval |
 | Phase 1 | ✅ Complete (design docs); corrections applied in Phase 2 (see §5.1) |
 | Gameplay code | ✅ Vertical slice: Coins, personal egg spawns, single hatch (3 starters), equip + follower, Grow/Burn/Soak on P-01, reward once, Leaf Swirl aura, HUD and guided goals. **Not implemented:** evolution, quests, essence, batch hatching, other zones, monetization |
 | Technical infrastructure | ✅ Rojo project, pinned toolchain (Rokit), bootstrap & lifecycle, logging, environment, typed contracts, readiness handshake, persistence primitives (in-memory), content data + validator, Lune tests, CI workflow |
@@ -28,7 +28,8 @@ Project-level status across phases.
 | Foundation verification (Prompt 02.1) | ✅ Complete 2026-12-15 — §3.1 |
 | Foundation acceptance (Prompt 02.2) | ✅ **Accepted for single-player / agent-verifiable scope 2026-12-15** — local place file `places/EggVerse-dev.rbxl`, MCP connection, live Rojo sync, MCP saving, playtests all pass (§3.2). ⏳ **Open: two-client multiplayer checks** (§3.2.1, owner) |
 | Vertical slice (Prompt 03) | ✅ Implemented 2026-12-15 — §3.3; exit-criteria status in [VERTICAL_SLICE_PLAN §7](../07-engineering/VERTICAL_SLICE_PLAN.md#7-implementation-status-prompt-03-2026-12-15) |
-| Next milestone | Owner review of the slice → decide MVP plan. **Do not start the full MVP without approval** |
+| Refinement and QA (Prompt 04) | ✅ 2026-12-15 — §3.4 (bypass sealed, hatch/HUD/sign/egg fixes, 200 tests). ⏳ Multiplayer: owner checklist §3.4.6 |
+| Next milestone | Owner review of Prompt 04 → run §3.4.6 → approve Prompt 05. **Do not start without approval** |
 
 ### 3.1 Studio runtime verification (Prompt 02.1) — 2026-12-15
 
@@ -135,6 +136,82 @@ Non-EggVerse log line (unchanged since §3.1): `ContentId: rbxassetid://20378549
 | M-8 | Stop the test | `Shutdown saves complete`, no `[ERROR]` |
 
 Housekeeping: the old `Place1.rbxl` window was not touched by the agent.
+
+### 3.4 Refinement, QA and multiplayer acceptance (Prompt 04) — 2026-12-15
+
+Same Studio instance, place `places/EggVerse-dev.rbxl` (local, never published), persistence = **Memory**. The world was rebuilt from the Git-tracked GreenValleyBuilder (backup of the previous place kept outside the repo).
+
+#### 3.4.1 Defects (owner observations + found in QA): root cause → fix
+
+| # | Defect | Root cause | Fix | Regression evidence |
+|---|---|---|---|---|
+| D1 | Players could climb past the Bramble Knot | Barrier only 12 studs; terrain mounds beside it reached y ≈ 12; invisible walls started at x = ±8, leaving an edge gap | Sheer 22-stud cliffs, KnotArch doorway, full-height barrier, walls flush with the pillars + cap wall (D-045) | Seal test 0 holes (knot present) / only the doorway (knot excluded); 6 physical jump/climb attempts all blocked; teleport-loot → `PrerequisiteNotMet` |
+| D2 | Signboards blank | No code rendered `EV_Sign`/`SignKey` at all | `SignController` renders localized text on front and back (D-049) | Screenshots: Welcome, Egg Meadow, Hatchery, Bramble Knot, Sprout Path, Reward Glade readable |
+| D3 | Tutorial overlapped Roblox chat | Goal card top-left | Guide column top-right; HUD split into layers (D-046) | Screenshots P4_Spawn_After ff. |
+| D4 | Key labels poorly placed | Plain text inside/below buttons | `keyCap` badges on the button corner; device-specific (`PreferredInput`), hidden on touch | Screenshots |
+| D5 | Eggs = plain white spheres; decor confusable | Single ball model, glowing decor | Two-tone egg with zig-zag band and sprout, ground ring, bob + wobble; Neon decor → Glass (D-050) | Screenshots P4_Egg_Approach, hatch panel |
+| D6 | Excessive brightness | Brightness, glare, Neon, bloom | Lighting tuned (D-050) | Screenshots |
+| D7 | Repetitive trees, hatchery without identity | One tree recipe; small display egg | Oak/pine/birch + bush clusters; Hatchery statue, roof crown, pennants, name board | Screenshots |
+| D8 | Objective marker without context | Bare diamond | Marker label "Hatchery · 3 m" etc.; goal text names the equipped ability ("use Splash Jet") | State check (billboards not visible in captures) |
+| D9 | Hatch reveal spoiled by odds update | Odds/count re-rendered from the new state during the animation | Counts/odds frozen while pending/animating | Runtime: odds 33.3% during, 20/40/40 after reveal |
+| D10 | Revealed creature shown from the back | Model rotated 180° in the stage | Faces the stage camera with a gentle sway | Screenshot P4_Hatch_Reveal_After |
+| D11 | Empty hatch stage, duplicate Close button | Idle phase had no content | Idle shows the egg to be hatched; secondary button only after reveal | Screenshot P4_Hatch_Panel_Idle_After |
+| D12 | Chest gave no feedback before solving | Prompt always "Open" | Prompt "Locked" + toast; no request sent | Runtime: ActionText "Locked", toast shown |
+| D13 | Bag-full / errors silent | No client feedback | "Bag full" prompt text + toast; error toasts (red) via ToastQueue | `Client.spec` ToastQueue tests |
+| D14 | Follower didn't turn | Position-only follow | Faces travel direction / owner's facing, smooth turn, snap on teleport | Visual in playtest |
+| D15 | Ability highlight red ("danger") | Default Highlight fill | Gold fill | Code change only; P4_Knot_Before shows the old red fill, not re-captured after the fix |
+
+#### 3.4.2 Automated checks
+
+`scripts/check.sh`: StyLua ✅ · Selene 0/0 ✅ · luau-lsp strict ✅ · **200 Lune tests in 11 spec files** ✅ (baseline 176/9) · Rojo build ✅. New: `Integrity.spec` (10 — reward without solve, 10 repeated claims → 1, per-player isolation, foreign-creature ownership, double hatch with 1 egg, RNG failure mid-hatch leaves the egg, interleaved hatches, solved-unclaimed survives rejoin, unsolved stays unsolved, failed save keeps the profile dirty), `Client.spec` (13 — objectives and recovery, guidance per starter, HUD view model, hatch odds, toast stacking, asset manifest, localization key coverage).
+
+#### 3.4.3 Studio runtime (Studio MCP, single client)
+
+Real input = MCP keyboard/mouse/`character_navigation`; programmatic = `execute_luau`.
+
+| # | Check | Kind | Result |
+|---|---|---|---|
+| R-1 | Boot: 9 client modules incl. SignController, no `[ERROR]` | log | ✅ |
+| R-2 | Full first session from spawn: egg (E) → Hatchery (E, click Hatch) → reveal Puddlet → Equip from the reveal → Q on knot → chest (E) → C → Aura | real input | ✅ **130 s** spawn to "Great job!" (navigation tool walking speed; no forced waits) |
+| R-3 | Physical bypass attempts (6 routes, MoveTo + Jump) | programmatic movement | ✅ all blocked (min z −97.5) |
+| R-4 | Locked chest UX before solving (teleported into the glade) | real E + server call | ✅ "Locked", toast; server `PrerequisiteNotMet`, coins 0 |
+| R-5 | Forged requests: loot out of range, fake creature for ability/equip, hatch with 0 eggs/far, fake egg token, same `requestId` twice | programmatic | ✅ `OutOfRange` · `NotFound` · `NotFound` · `OutOfRange` · `NotFound` · identical cached reply |
+| R-6 | 20 rapid ability requests | programmatic | ✅ 6 `NotFound`, 14 `RateLimited`; server healthy |
+| R-7 | Character reset after equip + reward | programmatic reset | ✅ follower back within 5 studs, HUD intact, goal unchanged |
+| R-8 | Egg personal respawn | observed | ✅ reappeared after ≈ 90 s (config 90 s) with pop-in and ring |
+| R-9 | Hatch panel after fixes (D9–D11) | real input | ✅ |
+| R-10 | Audio API players ready (7 slots) | state | ✅ `IsReady = true` (not audible in captures) |
+
+Abilities at runtime: **Splash Jet (Puddlet)** this session; Grow and Burn were verified in-engine in §3.3 (P-5). All three are covered by `Gameplay.spec` "every starter can solve the Bramble Knot".
+
+Performance snapshot (single client, Studio, not representative): server Heartbeat avg 16.7 ms / worst 17.6 ms over 3 s; network ≈ 0.5 KB/s each way; client `HeartbeatTime` 0.42 ms, `PhysicsStepTime` 0.45 ms, `RenderCPUFrameTime` 4.7 ms. Client FPS measured 15 with Studio in the background (editor throttling); not a game measurement. **No 12-player test was run.** Code review: one Heartbeat for markers, follower and egg idle loops are per-model and cheap; cooldown RenderStepped only while cooling; panels re-render only when open; no per-frame remote traffic.
+
+Screenshots (MCP `screen_capture`, not stored in the repo): P4_Baseline_Spawn (before: player on the rocks, old HUD), P4_Spawn_After, P4_Egg_Approach, P4_Egg_Collected, P4_Hatch_Panel_Idle, P4_Hatch_Animating, P4_Hatch_Reveal, P4_Equip_From_Reveal, P4_Knot_Before, P4_Knot_Cleared, P4_Chest_Reward, P4_Creatures_Aura, P4_Chest_Locked, P4_Hatch_Panel_Idle_After, P4_Hatch_Reveal_After.
+
+#### 3.4.4 Persistence
+
+Unchanged design (ADR-0007): **in-memory only** in Studio. Verified in Lune (fake store): load failure → kick (never a default profile), failed save stays dirty and retries, session lock, release on leave, migration, atomic `mutate` (draft discarded on error, including mid-hatch RNG failure). In Studio: profile `Created` per playtest, released on stop. **Real DataStore** (cross-server rejoin, lock hand-off, shutdown under load) is **not verified**: it needs an owner-authorised dev experience.
+
+#### 3.4.5 Not verified (honest gaps)
+
+- Live multiplayer (no multi-client MCP tool): §3.4.6.
+- Gamepad, touch and reduced-motion paths: implemented, not exercised.
+- Goal-marker billboard, ProximityPrompt UI, audio playback: verified through state only.
+- Real DataStore; 12-player performance; a phone-sized screen.
+
+#### 3.4.6 Owner multiplayer checklist (Studio → *Test* tab → *Clients and Servers* → **2 Players** → *Start*)
+
+Run §3.3.4 M-1…M-8, then:
+
+| # | Check | Expected |
+|---|---|---|
+| M-9 | Player1 clears the knot; Player2 tries to walk/jump through the doorway | Player2 is blocked; Player2's chest prompt says "Locked" |
+| M-10 | Both hatch at the Hatchery at the same time | Each gets their own reveal; no shared panel state |
+| M-11 | Player1's follower and aura seen by Player2; Player1 resets | Follower reappears for both windows |
+| M-12 | Player2 closes the window during a hatch animation, rejoins | No errors; egg count and creatures consistent |
+| M-13 | Signs and markers | Both clients see readable signs; each sees their own goal marker |
+
+Record date, Studio version and pass/fail per row here. Until then multiplayer acceptance is **open**.
 
 ## 4. Phase 1 deliverables
 

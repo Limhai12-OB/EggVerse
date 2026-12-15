@@ -81,6 +81,17 @@ Status **Working assumption** = recorded from the Prompt 02 brief so architectur
 | D-043 | 2026-12-15 | Studio-only fault injection: ServerStorage attribute `EggVerseDevFailNextLoads = N` fails the next N storage calls (memory adapter, non-production only) | No runtime fault test | Verifies "kick, never default profile" in-engine | Proposed | DATA_PERSISTENCE |
 | D-044 | 2026-12-15 | Terrain `Decoration` (tall grass) is off in Green Valley | Default decoration | Tall grass hid eggs and followers and clashes with the low-poly art direction | Proposed | ART_DIRECTION |
 
+### 3.4 Prompt 04 — refinement and QA decisions (Proposed; owner review required)
+
+| ID | Date | Decision | Alternatives considered | Reasoning | Status | Affects |
+|---|---|---|---|---|---|---|
+| D-045 | 2026-12-15 | Seal the reward glade **geometrically**: sheer 22-stud cliffs replace the climbable rock mounds; the knot fills a stone **KnotArch** doorway at full height; invisible walls flush with the arch pillars plus a cap wall above the arch. Reward eligibility stays server-side (`PrerequisiteNotMet`) | Kill-bricks; server teleport-back; taller invisible walls only | Natural-looking boundary; a sealed plane is testable (seal test). Physical access never granted rewards anyway | Proposed | GREEN_VALLEY, WORLD_ARCHITECTURE |
+| D-046 | 2026-12-15 | HUD layout: **goal + toasts in a top-right guide column** (clear of chat), stats bottom-left, actions bottom-right with device-specific key caps; UI split into tokens/components/view models/panels/composer | Keep the top-left tutorial; adopt a UI framework | Fixes the chat overlap; prepares for a Figma design system; pure view models are Lune-testable | Proposed | UI_UX_REQUIREMENTS, UI_ARCHITECTURE |
+| D-047 | 2026-12-15 | Placeholder SFX use **Roblox built-in engine sounds** only, until original audio is commissioned | Creator Store audio | Store uploads could not be verified as authorised (several were ripped) | Proposed | ASSET_PIPELINE §7 |
+| D-048 | 2026-12-15 | `AssetManifest` maps content ids to models/sounds; `source = Imported` swaps a procedural model for a Studio-managed Blender model with Root/attachment conventions | Hard-coded model names in controllers | Blender models drop in without gameplay changes | Proposed | ASSET_PIPELINE §8 |
+| D-049 | 2026-12-15 | Signboards are rendered by a client `SignController` from the `SignKey` attribute (localized SurfaceGuis on both faces) | Text baked into the place | Root cause of blank signs: no code rendered `EV_Sign`; keys keep localization working | Proposed | WORLD_ARCHITECTURE |
+| D-050 | 2026-12-15 | Lighting toned down: Brightness 2.2, no Atmosphere glare, Glass instead of Neon on crystals/lanterns, Bloom capped | Keep Neon glow | Owner observation "excessive brightness"; eggs must not be confused with glowing decor | Proposed | ART_DIRECTION |
+
 ## 4. Cross-references
 
 [OPEN_QUESTIONS](OPEN_QUESTIONS.md) · [RISK_REGISTER](RISK_REGISTER.md) · [PROJECT_STATUS](PROJECT_STATUS.md)

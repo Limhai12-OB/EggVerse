@@ -62,13 +62,13 @@ Exact lines produced by the code (Studio logs at `debug`; order may interleave b
 [EggVerse][INFO][Server/NetworkService] Remotes published count=11
 [EggVerse][INFO][Server/ReadinessService] Server ready environment=Studio
 [EggVerse][INFO][Server/PlayerDataService/Profiles] Profile loaded migration=UpToDate outcome=Created userId=<id>
-[EggVerse][DEBUG][Client/Lifecycle] Initialized module=ConnectionController … WorldController (8 client modules)
+[EggVerse][DEBUG][Client/Lifecycle] Initialized module=ConnectionController … SignController (9 client modules)
 [EggVerse][INFO][Client/ConnectionController] Handshake complete attempt=1
 ```
 
 (The Prompt 02 "Foundation build" warning was removed when PlayerDataService was added.) If `World registry built` reports `eggSpawns=0`, the world has not been built: run the GreenValleyBuilder (AI_AGENT_WORKFLOW §9).
 
-Readiness indicator (bottom-left, dev environments only): grey *EggVerse 0.5.0-dev • Studio • connecting…* → green **EggVerse 0.5.0-dev • Studio • server ready ✓**. The gameplay HUD shows Coins, Eggs, the follower, the current goal, the Creatures button and the ability button.
+Readiness indicator (bottom-left, dev environments only): grey *EggVerse 0.5.0-dev • Studio • connecting…* → green **EggVerse 0.5.0-dev • Studio • server ready ✓**. The gameplay HUD (Prompt 04 layout, [UI_ARCHITECTURE](../06-architecture/UI_ARCHITECTURE.md)) shows Coins, Eggs and the follower bottom-left, the goal and toasts top-right, and the Creatures and ability buttons bottom-right with key caps (keyboard/gamepad only). Signboards show localized text on both faces.
 Explorer → ReplicatedStorage attributes: `EggVerseServerReady = true`, `EggVerseEnvironment = Studio`; folder `EggVerseRemotes` holds 11 remotes (9 request RemoteFunctions including `Handshake`, 2 RemoteEvents `PlayerState` / `PersonalWorldSync`).
 
 Failure signatures: `[ERROR][Server] Content validation problem=…` followed by `Boot failed err="Content validation failed (…)"`, attribute `EggVerseBootError` set, no `EggVerseRemotes`, badge red *connection failed (NotReady)*. Any `[ERROR]` line means the test failed.

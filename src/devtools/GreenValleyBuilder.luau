@@ -17,9 +17,11 @@
 	- Hatchery (EV_Station "Hatchery") ............... (34, 0, -12)
 	- Egg Meadow, 5 personal Meadow Egg spawns ....... z -26 … -66
 	- Sprout Path between rock ridges ................ z -78 … -100
-	- P-01 Bramble Knot (EV_Interactable) ............ (0, 0, -100), blocks the only gap
+	- P-01 Bramble Knot (EV_Interactable) ............ (0, 0, -100), fills the only doorway (KnotArch)
 	- Reward glade + Reward Chest (EV_RewardChest) ... (0, 0, -128)
-	Boundaries: rock ridges + invisible walls around the area.
+	Boundaries: sheer rock cliffs (22 studs) + invisible walls flush with the arch pillars + a cap
+	wall above the arch, so the glade is sealed on the z = -100 plane except through the knot
+	(D-045; verified by the geometric seal test in AI_AGENT_WORKFLOW §9).
 	Art direction: bright stylised low-poly (ART_DIRECTION): saturated greens, warm path, soft light.
 ]]
 
@@ -99,48 +101,106 @@ local function sign(parent: Instance, name: string, signKey: string, cframe: CFr
 	signModel.PrimaryPart = board
 end
 
-local function tree(parent: Instance, position: Vector3, scale: number)
-	local treeModel = model("Tree", parent)
-	local trunkHeight = 6 * scale
+-- Three tree silhouettes (rounded oak cluster, tiered pine, slim birch) so the tree line does not
+-- read as repeated spheres (Prompt 04 owner feedback). Style is chosen by the seeded rng.
+local function trunk(parent: Instance, position: Vector3, height: number, width: number, color: string)
 	part({
 		name = "Trunk",
-		parent = treeModel,
-		size = Vector3.new(trunkHeight, 1.6 * scale, 1.6 * scale),
-		cframe = CFrame.new(position + Vector3.new(0, trunkHeight / 2, 0)) * CFrame.Angles(0, 0, math.rad(90)),
-		color = "#7A4E2D",
+		parent = parent,
+		size = Vector3.new(height, width, width),
+		cframe = CFrame.new(position + Vector3.new(0, height / 2, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+		color = color,
 		material = Enum.Material.Wood,
 		shape = Enum.PartType.Cylinder,
 	})
+end
+
+local function oak(treeModel: Model, position: Vector3, scale: number)
+	local trunkHeight = 5 * scale
+	trunk(treeModel, position, trunkHeight, 1.7 * scale, "#7A4E2D")
 	local greens = { "#4FB847", "#5CC85C", "#3E9E43", "#6FD35A" }
-	for index = 1, 3 do
-		local size = (6.5 - index * 1.2) * scale
+	-- A wide, flattened cluster: one big crown plus 3 offset lobes of different sizes.
+	local lobes = {
+		{ offset = Vector3.new(0, 1.6, 0), size = Vector3.new(7.5, 5.2, 7.5) },
+		{ offset = Vector3.new(2.6, 0.6, 1.2), size = Vector3.new(4.6, 3.6, 4.6) },
+		{ offset = Vector3.new(-2.4, 0.9, -1.4), size = Vector3.new(5, 3.8, 5) },
+		{ offset = Vector3.new(0.4, 3.6, -0.6), size = Vector3.new(4.2, 3.2, 4.2) },
+	}
+	for _, lobe in lobes do
 		part({
 			name = "Canopy",
 			parent = treeModel,
-			size = Vector3.new(size, size * 0.85, size),
-			cframe = CFrame.new(
-				position
-					+ Vector3.new(
-						rng:NextNumber(-0.6, 0.6),
-						trunkHeight + index * 2 * scale - 0.5,
-						rng:NextNumber(-0.6, 0.6)
-					)
-			),
+			size = lobe.size * scale,
+			cframe = CFrame.new(position + Vector3.new(0, trunkHeight, 0) + lobe.offset * scale)
+				* CFrame.Angles(0, rng:NextNumber(0, math.pi), 0),
 			color = greens[rng:NextInteger(1, #greens)],
 			shape = Enum.PartType.Ball,
 		})
 	end
 end
 
-local function bush(parent: Instance, position: Vector3, scale: number)
+local function pine(treeModel: Model, position: Vector3, scale: number)
+	local trunkHeight = 3 * scale
+	trunk(treeModel, position, trunkHeight + 2 * scale, 1.2 * scale, "#6B4226")
+	local greens = { "#2F7D46", "#3B8F50", "#2C6E40" }
+	local color = greens[rng:NextInteger(1, #greens)]
+	local turn = rng:NextNumber(0, math.pi / 2)
+	-- Low-poly tiers: square slabs turned 45° and tapering upward.
+	for tier = 0, 3 do
+		local width = (7 - tier * 1.6) * scale
+		part({
+			name = "Tier",
+			parent = treeModel,
+			size = Vector3.new(width, 2.2 * scale, width),
+			cframe = CFrame.new(position + Vector3.new(0, trunkHeight + tier * 2 * scale, 0))
+				* CFrame.Angles(0, turn + tier * math.rad(45), 0),
+			color = color,
+		})
+	end
+end
+
+local function birch(treeModel: Model, position: Vector3, scale: number)
+	local trunkHeight = 7 * scale
+	trunk(treeModel, position, trunkHeight, 1 * scale, "#EDE6DA")
 	part({
-		name = "Bush",
-		parent = parent,
-		size = Vector3.new(4, 3, 4) * scale,
-		cframe = CFrame.new(position + Vector3.new(0, 1.2 * scale, 0)),
-		color = if rng:NextNumber() < 0.5 then "#3E9E43" else "#58B84E",
+		name = "Canopy",
+		parent = treeModel,
+		size = Vector3.new(4.2, 6.5, 4.2) * scale,
+		cframe = CFrame.new(position + Vector3.new(0, trunkHeight + 1.5 * scale, 0)),
+		color = if rng:NextNumber() < 0.5 then "#9BD65B" else "#B5E06A",
 		shape = Enum.PartType.Ball,
 	})
+end
+
+local function tree(parent: Instance, position: Vector3, scale: number)
+	local treeModel = model("Tree", parent)
+	local roll = rng:NextNumber()
+	if roll < 0.45 then
+		oak(treeModel, position, scale)
+	elseif roll < 0.8 then
+		pine(treeModel, position, scale)
+	else
+		birch(treeModel, position, scale)
+	end
+end
+
+-- A low cluster of 2–3 squashed lobes instead of one ball.
+local function bush(parent: Instance, position: Vector3, scale: number)
+	local colors = { "#3E9E43", "#58B84E", "#4CAF50" }
+	for index = 1, rng:NextInteger(2, 3) do
+		local width = rng:NextNumber(2.4, 3.6) * scale
+		part({
+			name = "Bush",
+			parent = parent,
+			size = Vector3.new(width, width * 0.7, width),
+			cframe = CFrame.new(
+				position
+					+ Vector3.new(rng:NextNumber(-1.3, 1.3) * scale, width * 0.3, rng:NextNumber(-1.3, 1.3) * scale)
+			),
+			color = colors[(index % #colors) + 1],
+			shape = Enum.PartType.Ball,
+		})
+	end
 end
 
 local function flowers(parent: Instance, centre: Vector3, count: number, radius: number)
@@ -194,12 +254,11 @@ local function buildTerrain()
 		terrain:FillBlock(path.cframe, path.size, Enum.Material.Ground)
 	end
 	terrain:FillCylinder(CFrame.new(0, -2, 0), 4, 20, Enum.Material.Pavement)
-	-- Rock ridges with a single 14-stud gap at the Bramble Knot (z = -100).
-	terrain:FillBlock(CFrame.new(-50, 6, -100), Vector3.new(86, 12, 10), Enum.Material.Rock)
-	terrain:FillBlock(CFrame.new(50, 6, -100), Vector3.new(86, 12, 10), Enum.Material.Rock)
-	for _, x in { -14, 14 } do
-		terrain:FillBall(Vector3.new(x, 4, -100), 8, Enum.Material.Rock)
-	end
+	-- Sheer rock cliffs (22 studs above the grass) with a single 14-stud gateway at the Bramble Knot
+	-- (z = -100). No sloped mounds next to the gap: in Prompt 03 the rounded rock beside the gap let
+	-- players climb onto the knot barrier and drop into the glade (Prompt 04 bypass fix, D-045).
+	terrain:FillBlock(CFrame.new(-50, 12, -100), Vector3.new(86, 24, 10), Enum.Material.Rock)
+	terrain:FillBlock(CFrame.new(50, 12, -100), Vector3.new(86, 24, 10), Enum.Material.Rock)
 	-- Rolling hills along the outer edge (visual boundary).
 	for x = BOUNDS.minX, BOUNDS.maxX, 24 do
 		terrain:FillBall(Vector3.new(x, -2, BOUNDS.minZ - 6), 20, Enum.Material.Grass)
@@ -230,9 +289,12 @@ local function buildBoundaries(root: Instance)
 			Vector3.new(BOUNDS.maxX, height / 2, (BOUNDS.minZ + BOUNDS.maxZ) / 2),
 			Vector3.new(2, height, BOUNDS.maxZ - BOUNDS.minZ),
 		},
-		-- Ridge walls either side of the Sprout Path gap (no walking around the Bramble Knot).
-		{ Vector3.new(-49, height / 2, -100), Vector3.new(82, height, 6) },
-		{ Vector3.new(49, height / 2, -100), Vector3.new(82, height, 6) },
+		-- Ridge walls either side of the Sprout Path gateway (no walking around the Bramble Knot).
+		-- Their inner edges (x = ±7) overlap the knot barrier (x = ±9): no corner gap to squeeze or climb.
+		{ Vector3.new(-48.5, height / 2, -100), Vector3.new(83, height, 6) },
+		{ Vector3.new(48.5, height / 2, -100), Vector3.new(83, height, 6) },
+		-- Above the stone arch: the gateway can only be passed underneath, through the knot.
+		{ Vector3.new(0, GROUND + 20 + (height - GROUND - 20) / 2, -100), Vector3.new(18, height - GROUND - 20, 6) },
 	}
 	for index, spec in specs do
 		part({
@@ -296,12 +358,12 @@ local function buildPlaza(root: Instance)
 			size = Vector3.new(1.2, 1.2, 1.2),
 			cframe = CFrame.new(position + Vector3.new(0, 6.4, 0)),
 			color = "#FFE59E",
-			material = Enum.Material.Neon,
+			material = Enum.Material.Glass,
 			shape = Enum.PartType.Ball,
 		})
 		local light = Instance.new("PointLight")
-		light.Range = 12
-		light.Brightness = 0.8
+		light.Range = 10
+		light.Brightness = 0.5
 		light.Color = hex("#FFE2A0")
 		light.Parent = lamp
 	end
@@ -328,14 +390,28 @@ local function buildHatchery(root: Instance)
 		material = Enum.Material.WoodPlanks,
 		shape = Enum.PartType.Cylinder,
 	})
+	-- Carved stone egg statue (not a collectible: stone material, banded, much larger than a
+	-- Meadow Egg, fixed on the nest) so decoration is never confused with pick-ups.
 	local display = part({
-		name = "DisplayEgg",
+		name = "EggStatue",
 		parent = hatchery,
-		size = Vector3.new(4, 5.2, 4),
-		cframe = CFrame.new(centre + Vector3.new(0, 5.6, 0)),
-		color = "#FFF4DC",
+		size = Vector3.new(4.4, 5.8, 4.4),
+		cframe = CFrame.new(centre + Vector3.new(0, 5.9, 0)),
+		color = "#D8CFC0",
+		material = Enum.Material.Limestone,
 		shape = Enum.PartType.Ball,
 	})
+	for _, band in { { y = 5.2, width = 4.5, color = "#E9B949" }, { y = 6.9, width = 3.9, color = "#5CC85C" } } do
+		part({
+			name = "StatueBand",
+			parent = hatchery,
+			size = Vector3.new(0.45, band.width, band.width),
+			cframe = CFrame.new(centre + Vector3.new(0, band.y, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+			color = band.color,
+			material = Enum.Material.SmoothPlastic,
+			shape = Enum.PartType.Cylinder,
+		})
+	end
 	for index = 0, 7 do
 		local angle = index / 8 * math.pi * 2
 		part({
@@ -345,12 +421,13 @@ local function buildHatchery(root: Instance)
 			cframe = CFrame.new(centre + Vector3.new(math.cos(angle) * 6, 3, math.sin(angle) * 6))
 				* CFrame.Angles(0, angle, math.rad(12)),
 			color = if index % 2 == 0 then "#9BE7FF" else "#B8F08A",
-			material = Enum.Material.Neon,
+			material = Enum.Material.Glass,
+			transparency = 0.15,
 		})
 	end
 	local glow = Instance.new("PointLight")
-	glow.Range = 18
-	glow.Brightness = 1.5
+	glow.Range = 14
+	glow.Brightness = 0.6
 	glow.Color = hex("#FFF1B0")
 	glow.Parent = display
 	-- Canopy roof on four posts: a readable landmark from the plaza.
@@ -364,6 +441,7 @@ local function buildHatchery(root: Instance)
 			material = Enum.Material.Wood,
 		})
 	end
+	-- Two-tone tiered roof with an egg finial and pennants: a silhouette unique to the Hatchery.
 	part({
 		name = "Roof",
 		parent = hatchery,
@@ -373,12 +451,48 @@ local function buildHatchery(root: Instance)
 		material = Enum.Material.SmoothPlastic,
 	})
 	part({
+		name = "RoofTrim",
+		parent = hatchery,
+		size = Vector3.new(18.6, 0.5, 18.6),
+		cframe = CFrame.new(centre + Vector3.new(0, 12, 0)),
+		color = "#FFF4DC",
+	})
+	part({
 		name = "RoofTop",
 		parent = hatchery,
 		size = Vector3.new(12, 2, 12),
-		cframe = CFrame.new(centre + Vector3.new(0, 14, 0)),
+		cframe = CFrame.new(centre + Vector3.new(0, 14, 0)) * CFrame.Angles(0, math.rad(45), 0),
 		color = "#F4A261",
 	})
+	part({
+		name = "RoofCrown",
+		parent = hatchery,
+		size = Vector3.new(6, 1.6, 6),
+		cframe = CFrame.new(centre + Vector3.new(0, 15.8, 0)),
+		color = "#E76F51",
+	})
+	part({
+		name = "Finial",
+		parent = hatchery,
+		size = Vector3.new(1.8, 2.4, 1.8),
+		cframe = CFrame.new(centre + Vector3.new(0, 17.8, 0)),
+		color = "#F2C94C",
+		shape = Enum.PartType.Ball,
+	})
+	local pennantColors = { "#5CC85C", "#3DA5FF", "#FF7A3D", "#F2C94C" }
+	for index, offset in { Vector3.new(-7, 0, -7), Vector3.new(7, 0, -7), Vector3.new(-7, 0, 7), Vector3.new(7, 0, 7) } do
+		local pennant = Instance.new("WedgePart")
+		pennant.Name = "Pennant"
+		pennant.Anchored = true
+		pennant.Size = Vector3.new(0.2, 1.6, 2.4)
+		pennant.CFrame = CFrame.new(centre + offset + Vector3.new(0, 11, 0))
+			* CFrame.Angles(0, math.atan2(offset.X, offset.Z), 0)
+			* CFrame.new(0, 0, 1.2)
+		pennant.Color = hex(pennantColors[index])
+		pennant.Material = Enum.Material.Fabric
+		pennant.CanCollide = false
+		pennant.Parent = hatchery
+	end
 	hatchery.PrimaryPart = base
 	hatchery.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	hatchery:SetAttribute("StationId", "Hatchery")
@@ -390,6 +504,19 @@ local function buildHatchery(root: Instance)
 		CFrame.new(centre + Vector3.new(-11, 0, 4)) * CFrame.Angles(0, math.rad(-70), 0),
 		10
 	)
+	-- Name board under the roof edge facing the plaza (readable from spawn).
+	local towardPlaza = (Vector3.new(0, centre.Y, 0) - centre).Unit
+	local boardPosition = centre + towardPlaza * 9.4 + Vector3.new(0, 10.6, 0)
+	local board = part({
+		name = "NameBoard",
+		parent = hatchery,
+		size = Vector3.new(11, 2.6, 0.5),
+		cframe = CFrame.lookAt(boardPosition, boardPosition + towardPlaza),
+		color = "#FFF4DC",
+		material = Enum.Material.Wood,
+	})
+	board:SetAttribute("SignKey", "sign.hatchery")
+	CollectionService:AddTag(board, "EV_Sign")
 end
 
 local EGG_SPAWNS = {
@@ -450,25 +577,56 @@ local function buildSproutPath(root: Instance)
 		rock(path, Vector3.new(x, GROUND + 2, -94 + rng:NextNumber(-3, 3)), Vector3.new(6, 5, 5))
 	end
 
-	-- P-01 Bramble Knot: a tangle of thorny vines filling the 14-stud gap, with an invisible barrier.
-	local knot = model("BrambleKnot", path)
+	-- Stone gateway arch over the gap: makes the puzzle entrance readable from the meadow and closes
+	-- the top of the gap (with the invisible cap in Boundaries). Not part of the knot, so it stays.
 	local centre = Vector3.new(0, GROUND, -100)
+	local arch = model("KnotArch", path)
+	part({
+		name = "Lintel",
+		parent = arch,
+		size = Vector3.new(22, 4, 7),
+		cframe = CFrame.new(centre + Vector3.new(0, 18, 0)),
+		color = "#8C96A3",
+		material = Enum.Material.Slate,
+	})
+	for _, x in { -8.2, 8.2 } do
+		part({
+			name = "Pillar",
+			parent = arch,
+			size = Vector3.new(2.4, 16, 7.4),
+			cframe = CFrame.new(centre + Vector3.new(x, 8, 0)),
+			color = "#A3ADB8",
+			material = Enum.Material.Slate,
+		})
+	end
+	part({
+		name = "Keystone",
+		parent = arch,
+		size = Vector3.new(3, 3, 0.6),
+		cframe = CFrame.new(centre + Vector3.new(0, 18, -3.8)),
+		color = "#5CC85C",
+		material = Enum.Material.Slate,
+	})
+
+	-- P-01 Bramble Knot: a wall of thorny vines filling the whole gateway, with an invisible barrier
+	-- from the ground to the arch (16 studs; Prompt 03's 12-stud barrier could be jumped over).
+	local knot = model("BrambleKnot", path)
 	local barrier = part({
 		name = "Barrier",
 		parent = knot,
-		size = Vector3.new(16, 12, 3),
-		cframe = CFrame.new(centre + Vector3.new(0, 6, 0)),
+		size = Vector3.new(18, 16, 4),
+		cframe = CFrame.new(centre + Vector3.new(0, 8, 0)),
 		color = "#2F5D2A",
 		transparency = 1,
 	})
 	local vineColors = { "#2F5D2A", "#3B6E2F", "#5A3A22", "#466B2C" }
-	for index = 1, 14 do
-		local y = rng:NextNumber(1, 9)
+	for index = 1, 20 do
+		local y = rng:NextNumber(1, 15)
 		local tilt = rng:NextNumber(-0.9, 0.9)
 		part({
 			name = "Vine" .. index,
 			parent = knot,
-			size = Vector3.new(rng:NextNumber(12, 17), rng:NextNumber(0.9, 1.5), rng:NextNumber(0.9, 1.5)),
+			size = Vector3.new(rng:NextNumber(12, 16), rng:NextNumber(0.9, 1.6), rng:NextNumber(0.9, 1.6)),
 			cframe = CFrame.new(centre + Vector3.new(rng:NextNumber(-1.5, 1.5), y, rng:NextNumber(-1, 1)))
 				* CFrame.Angles(rng:NextNumber(-0.4, 0.4), rng:NextNumber(-0.5, 0.5), tilt),
 			color = vineColors[rng:NextInteger(1, #vineColors)],
@@ -477,13 +635,13 @@ local function buildSproutPath(root: Instance)
 			collide = false,
 		})
 	end
-	for index = 1, 18 do
+	for index = 1, 24 do
 		part({
 			name = "Thorn" .. index,
 			parent = knot,
 			size = Vector3.new(0.4, 1.4, 0.4),
 			cframe = CFrame.new(
-				centre + Vector3.new(rng:NextNumber(-7, 7), rng:NextNumber(1, 10), rng:NextNumber(-1.5, 1.5))
+				centre + Vector3.new(rng:NextNumber(-6.5, 6.5), rng:NextNumber(1, 15), rng:NextNumber(-1.5, 1.5))
 			) * CFrame.Angles(rng:NextNumber(-1.2, 1.2), 0, rng:NextNumber(-1.2, 1.2)),
 			color = "#C9B27C",
 			collide = false,
@@ -494,7 +652,7 @@ local function buildSproutPath(root: Instance)
 			name = "Berry" .. index,
 			parent = knot,
 			size = Vector3.one * 0.9,
-			cframe = CFrame.new(centre + Vector3.new(rng:NextNumber(-6, 6), rng:NextNumber(2, 9), -1.6)),
+			cframe = CFrame.new(centre + Vector3.new(rng:NextNumber(-6, 6), rng:NextNumber(2, 14), -1.6)),
 			color = "#D7263D",
 			shape = Enum.PartType.Ball,
 			collide = false,
@@ -507,7 +665,10 @@ local function buildSproutPath(root: Instance)
 	knot:SetAttribute("PuzzleId", "P-01")
 	knot:SetAttribute("ZoneId", "Z-02")
 	CollectionService:AddTag(knot, "EV_Interactable")
-	sign(path, "KnotSign", "sign.bramble", CFrame.new(-9, GROUND, -90) * CFrame.Angles(0, math.rad(15), 0), 12)
+	for _, x in { -12, 12 } do
+		rock(path, Vector3.new(x, GROUND + 1, -94), Vector3.new(3.2, 2.4, 3))
+	end
+	sign(path, "KnotSign", "sign.bramble", CFrame.new(-11, GROUND, -88) * CFrame.Angles(0, math.rad(15), 0), 12)
 end
 
 local function buildGlade(root: Instance)
@@ -557,8 +718,8 @@ local function buildGlade(root: Instance)
 		material = Enum.Material.Metal,
 	})
 	local glow = Instance.new("PointLight")
-	glow.Range = 14
-	glow.Brightness = 1.2
+	glow.Range = 12
+	glow.Brightness = 0.6
 	glow.Color = hex("#FFE59E")
 	glow.Parent = base
 	chest.PrimaryPart = base
@@ -566,6 +727,7 @@ local function buildGlade(root: Instance)
 	chest:SetAttribute("ChestId", "CHEST-P01")
 	chest:SetAttribute("RewardId", "RWD-P01")
 	CollectionService:AddTag(chest, "EV_RewardChest")
+	sign(glade, "GladeSign", "sign.glade", CFrame.new(9, GROUND, -114) * CFrame.Angles(0, math.rad(-12), 0), 11)
 end
 
 local function buildScenery(root: Instance)
@@ -612,7 +774,7 @@ end
 
 local function buildLighting()
 	Lighting.ClockTime = 14.5
-	Lighting.Brightness = 2.6
+	Lighting.Brightness = 2.2
 	Lighting.Ambient = hex("#6E7A8A")
 	Lighting.OutdoorAmbient = hex("#9FB3C8")
 	Lighting.EnvironmentDiffuseScale = 0.6
@@ -622,7 +784,7 @@ local function buildLighting()
 	atmosphere.Offset = 0.15
 	atmosphere.Color = hex("#C7E3FF")
 	atmosphere.Decay = hex("#93B7D9")
-	atmosphere.Glare = 0.1
+	atmosphere.Glare = 0
 	atmosphere.Haze = 1.2
 	atmosphere.Parent = Lighting
 	local grade = Lighting:FindFirstChild("EggVerseGrade")
@@ -633,9 +795,17 @@ local function buildLighting()
 		grade = created
 	end
 	local correction = grade :: ColorCorrectionEffect
-	correction.Saturation = 0.15
+	correction.Saturation = 0.12
 	correction.Contrast = 0.05
-	correction.Brightness = 0.02
+	correction.Brightness = 0
+	-- Keep any bloom (template places may ship one) subtle: only very bright pixels bloom.
+	for _, effect in Lighting:GetChildren() do
+		if effect:IsA("BloomEffect") then
+			effect.Intensity = math.min(effect.Intensity, 0.4)
+			effect.Threshold = math.max(effect.Threshold, 1.4)
+			effect.Size = math.min(effect.Size, 24)
+		end
+	end
 end
 
 -- Removes the default template Baseplate/SpawnLocation (only exact template defaults).

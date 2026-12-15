@@ -7,6 +7,10 @@
 	Actions (InputContext "EggVerseGameplay"):
 	- UseAbility      : Q · ButtonX · on-screen ability button
 	- ToggleCreatures : C · ButtonY · on-screen Creatures button
+	- Back            : ButtonB (closes an open panel; keyboard/mouse use the Close button)
+	Hints: `hint(action)` returns what to draw on the control's key cap for the PREFERRED input
+	device (UserInputService.PreferredInput): a key letter, a gamepad glyph image, or nothing on
+	touch (the on-screen control is the input there).
 	World interactions (pick up egg, Hatchery, chest) use ProximityPrompts, which are already
 	cross-platform (E / ButtonX hold / tap).
 ]]
@@ -19,7 +23,9 @@ local Signal = require(ReplicatedStorage.Shared.Util.Signal)
 
 type ClientContext = ClientContext.ClientContext
 
-export type ActionName = "UseAbility" | "ToggleCreatures"
+export type ActionName = "UseAbility" | "ToggleCreatures" | "Back"
+
+export type Hint = { kind: "text" | "image" | "none", text: string, image: string }
 
 local InputController = {
 	name = "InputController",
@@ -27,10 +33,13 @@ local InputController = {
 	pressed = Signal.new() :: Signal.Signal<ActionName>,
 }
 
-local BINDINGS: { [ActionName]: { keyboard: Enum.KeyCode, gamepad: Enum.KeyCode } } = {
+local BINDINGS: { [ActionName]: { keyboard: Enum.KeyCode?, gamepad: Enum.KeyCode } } = {
 	UseAbility = { keyboard = Enum.KeyCode.Q, gamepad = Enum.KeyCode.ButtonX },
 	ToggleCreatures = { keyboard = Enum.KeyCode.C, gamepad = Enum.KeyCode.ButtonY },
+	Back = { keyboard = nil, gamepad = Enum.KeyCode.ButtonB },
 }
+
+local NO_HINT: Hint = { kind = "none", text = "", image = "" }
 
 local actions: { [string]: InputAction } = {}
 
@@ -59,16 +68,27 @@ function InputController.bindButton(_self: any, actionName: ActionName, button: 
 	end
 end
 
--- Short label for the preferred binding (e.g. "Q", "ButtonX"), for hints on buttons.
-function InputController.hint(_self: any, actionName: ActionName): string
+-- Key cap content for the preferred input device.
+function InputController.hint(_self: any, actionName: ActionName): Hint
 	local spec = BINDINGS[actionName]
 	local preferred = UserInputService.PreferredInput
 	if preferred == Enum.PreferredInput.Gamepad then
-		return UserInputService:GetStringForKeyCode(spec.gamepad)
+		local ok, image = pcall(function()
+			return UserInputService:GetImageForKeyCode(spec.gamepad)
+		end)
+		if ok and type(image) == "string" and image ~= "" then
+			return { kind = "image", text = "", image = image }
+		end
+		return { kind = "text", text = (string.gsub(spec.gamepad.Name, "^Button", "")), image = "" }
 	elseif preferred == Enum.PreferredInput.KeyboardAndMouse then
-		return UserInputService:GetStringForKeyCode(spec.keyboard)
+		local keyboard = spec.keyboard
+		if keyboard == nil then
+			return NO_HINT
+		end
+		local text = UserInputService:GetStringForKeyCode(keyboard)
+		return { kind = "text", text = if text ~= "" then string.upper(text) else keyboard.Name, image = "" }
 	end
-	return ""
+	return NO_HINT
 end
 
 function InputController.init(_self: any, ctx: ClientContext)
@@ -79,7 +99,9 @@ function InputController.init(_self: any, ctx: ClientContext)
 			local action = Instance.new("InputAction")
 			action.Name = name
 			action.Type = Enum.InputActionType.Bool
-			addBinding(action, "Keyboard", spec.keyboard, nil)
+			if spec.keyboard then
+				addBinding(action, "Keyboard", spec.keyboard, nil)
+			end
 			addBinding(action, "Gamepad", spec.gamepad, nil)
 			action.Parent = context
 			action.Pressed:Connect(function()
