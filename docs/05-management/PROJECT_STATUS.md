@@ -25,8 +25,29 @@ Project-level status across phases.
 | Gameplay code | **None.** No gameplay feature (currency, hatching, evolution, monetization) has been implemented |
 | Technical infrastructure | ✅ Rojo project, pinned toolchain (Rokit), bootstrap & lifecycle, logging, environment, typed contracts, readiness handshake, persistence primitives (in-memory), content data + validator, Lune tests, CI workflow |
 | Final assets | None |
-| Foundation verification (Prompt 02.1) | ✅ 2026-12-15: checks green (107 tests), Rojo build + `rojo serve` OK, Rojo plugin installed; boot now fails closed on invalid content. Studio MCP server registered for Claude Code (awaiting Studio toggle + client restart, [AI_AGENT_WORKFLOW](../07-engineering/AI_AGENT_WORKFLOW.md)). ⏳ **Studio runtime smoke test not yet run** ([ROBLOX_STUDIO_INTEGRATION §4](../07-engineering/ROBLOX_STUDIO_INTEGRATION.md#4-verifying-the-foundation-in-studio)) |
+| Foundation verification (Prompt 02.1) | ✅ **Complete 2026-12-15.** Checks green (107 tests), Rojo build + live sync verified byte-for-byte in Studio, Studio MCP connected, single-player Studio playtests passed (happy path, security, fail-closed boot) — see §3.1. ⏳ Two-player test (§4.3 rows 2–5) still needs the owner: no MCP multi-client tool |
 | Next milestone | M0.5 Vertical Slice ([VERTICAL_SLICE_PLAN](../07-engineering/VERTICAL_SLICE_PLAN.md)) — after owner review |
+
+### 3.1 Studio runtime verification (Prompt 02.1) — 2026-12-15
+
+Run by Claude Code through the official Roblox Studio MCP server (`Roblox_Studio`), Studio **0.751.0.7511587**, macOS, `rojo serve` 7.7.1. Place: local unpublished place "EggVerse" (PlaceId 0), Workspace = Baseplate + SpawnLocation only. Procedure: [AI_AGENT_WORKFLOW §6](../07-engineering/AI_AGENT_WORKFLOW.md#6-automated-playtesting-loop).
+
+| # | Check | Method | Result |
+|---|---|---|---|
+| V-1 | MCP connection | `list_roblox_studios` (reports mode + DataModels) | ✅ 1 instance, Edit mode |
+| V-2 | Rojo sync matches Git | djb2 checksum of every `Source` in Studio vs. the files in `src/` | ✅ 37/37 scripts identical (class, length, hash) |
+| V-3 | No stray scripts / data safety | Scan of Workspace, ReplicatedStorage, ServerScriptService, ServerStorage, StarterPlayer, StarterGui, ReplicatedFirst, Lighting; `EggVerseStudioDataStoreOptIn` | ✅ only Rojo-managed scripts; opt-in unset; `persistence=Memory` |
+| V-4 | Boot output (§4.2) | `start_stop_play` + `get_console_output` | ✅ all 10 expected lines, in order, exactly once; no EggVerse `[ERROR]` |
+| V-5 | Server state | `execute_luau` (Server) | ✅ `EggVerseServerReady=true`, `EggVerseEnvironment=Studio`, no `EggVerseBootError`, `EggVerseRemotes` = 1 RemoteFunction `Handshake` |
+| V-6 | Client state + indicator | `execute_luau` (Client), `screen_capture` | ✅ one `EggVerseDevReadiness`; green badge "EggVerse 0.2.0 • Studio • server ready ✓" bottom-left |
+| V-7 | Remote spam (§4.3 row 6) | 20 × `InvokeServer` | ✅ 5 × ok, then 15 × `RateLimited` (capacity 5, refill 0.5/s); ok again after refill; server stays ready |
+| V-8 | Bad payloads (§4.3 row 7) | NaN, 999, string, extra key, nil | ✅ `InvalidPayload`, `ProtocolMismatch`, `InvalidPayload` ×3; rejections logged at DEBUG with reason |
+| V-9 | Fail-closed boot | Temporary repo edit (Meadow Egg weights 101) → Rojo sync → play → revert | ✅ `[ERROR] Content validation problem=…`, `Boot failed …`, `EggVerseBootError` set, no remotes, red badge "connection failed (NotReady)"; reverted and re-verified green |
+| V-10 | Repository checks after testing | `scripts/check.sh` | ✅ format, lint, strict typecheck, 107/107 tests, Rojo build |
+
+Non-EggVerse output seen in every run (not failures): Studio's Assistant plugin notice "plugin version changed … restart Roblox Studio" (Studio auto-updated; restart Studio at the next convenient time), and `ContentId: rbxassetid://203785492 failed due to: Asset type does not match requested type` ×3 after character spawn — the ID is not referenced by any instance in the place, so it comes from loading the test avatar.
+
+Not covered by MCP (owner): §4.3 rows 2–5 (two clients, client isolation, leave & rejoin) need *Test → Clients and Servers*. The place has never been saved (`save_place` needs a first manual *File → Save to File* as `places/EggVerse-dev.rbxl`); no world changes were made, so nothing was lost.
 
 ## 4. Phase 1 deliverables
 
@@ -108,7 +129,7 @@ See [MVP_SCOPE §6](../01-product/MVP_SCOPE.md#6-complexity-validation). Conclus
 
 1. Owner reviews *Proposed* decisions and *Working assumptions* D-022…D-034 in the [DECISION_LOG](DECISION_LOG.md) and the [ADRs](../06-architecture/ADR/README.md).
 2. Owner confirms or changes the P1 working assumptions (OQ-007, OQ-009, OQ-015, OQ-020).
-3. Owner completes the manual Studio steps in [DEVELOPMENT_SETUP](../07-engineering/DEVELOPMENT_SETUP.md) and confirms the readiness indicator shows "Ready".
+3. Owner runs the two-player test ([ROBLOX_STUDIO_INTEGRATION §4.3](../07-engineering/ROBLOX_STUDIO_INTEGRATION.md#43-two-player-smoke-test-test-tab--clients-and-servers--2-players--start) rows 2–5) and saves the place locally as `places/EggVerse-dev.rbxl` (single-player Studio verification is done, §3.1).
 4. Start **M0.5 Vertical Slice**, beginning with PlayerDataService + DataStore adapter ([VERTICAL_SLICE_PLAN](../07-engineering/VERTICAL_SLICE_PLAN.md)).
 
 ## 8. Cross-references

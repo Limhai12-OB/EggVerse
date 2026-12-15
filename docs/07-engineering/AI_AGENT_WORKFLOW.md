@@ -17,6 +17,7 @@ How AI coding agents (Claude Code and similar) work on EggVerse across the Git r
 |---|---|
 | Server | Roblox Studio built-in MCP server (stdio), shipped with Studio |
 | Executable (macOS) | `/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP` (verified present, signed arm64, Studio 0.750) |
+| Connection status | ✅ Verified 2026-12-15: Claude Code ↔ Studio 0.751 connected; playtest loop (§6) run end to end ([PROJECT_STATUS §3.1](../05-management/PROJECT_STATUS.md#31-studio-runtime-verification-prompt-021--2026-12-15)) |
 | Claude Code registration | `claude mcp add --scope local Roblox_Studio -- /Applications/RobloxStudio.app/Contents/MacOS/StudioMCP` (done 2026-12-15; stored privately in `~/.claude.json`, not committed — the path is OS-specific) |
 | Official docs | https://create.roblox.com/docs/studio/mcp |
 | Optional alternative | Official Claude Code plugin `roblox-studio` (https://github.com/Roblox/roblox-studio-agent-plugin; config + skills only). **Use one or the other**, never both — two registrations start two servers |
@@ -93,3 +94,8 @@ No publishing by agents. Publishing the development place to a **private** dev e
 - No multi-client playtest tool; no MCP control of the Rojo plugin connection.
 - Tool set varies by Studio version (README lists tools not on the docs page) — check `/mcp`.
 - Studio runtime behaviour is not covered by CI; record manual/MCP results explicitly.
+- `save_place` cannot do a first save of a never-saved place (returns *NeedsUserAction*); the owner saves once via *File → Save to File*.
+- `screen_capture` works during a playtest and shows the player viewport including ScreenGuis.
+- Sync check recipe: hash every `LuaSourceContainer.Source` under the three Rojo roots with `execute_luau` (Edit) and compare with the same hash over `src/` — confirms Studio matches Git exactly.
+- Testing a failure path: change the file in `src/`, let Rojo sync, playtest, then `git checkout` the file and re-verify the checksum; never edit the synced script in Studio.
+- `scripts/check.sh` needs `~/.rokit/bin` on `PATH` (non-login shells may not have it).

@@ -78,7 +78,7 @@ Failure signatures: `[ERROR][Server] Content validation problem=…` followed by
 | 8 | Data safety | Output shows `persistence=Memory`; no DataStore requests/warnings |
 | 9 | Cleanup | Stop the test; Rojo still connected; no edits made to synced scripts in Studio |
 
-Record the result (date, Studio version, pass/fail per row) in PROJECT_STATUS. **Status: not yet run** — the agent cannot operate Studio.
+Record the result (date, Studio version, pass/fail per row) in PROJECT_STATUS. **Status (2026-12-15):** rows 1, 6, 7, 8, 9 and the §4.2 output verified by Claude Code via the Studio MCP server in a single-player playtest, plus the fail-closed boot path ([PROJECT_STATUS §3.1](../05-management/PROJECT_STATUS.md#31-studio-runtime-verification-prompt-021--2026-12-15)). Rows 2–5 need two clients and remain an owner step.
 
 ## 5. Publishing
 
