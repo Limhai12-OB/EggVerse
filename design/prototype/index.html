@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>EggVerse — clickable prototype (flows A–E)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:Fredoka;src:url(../fonts/Fredoka-Variable.ttf)}
+@font-face{font-family:Nunito;src:url(../fonts/Nunito-Variable.ttf)}
+:root{--ink:#293D35;--cream:#FFF3DC;--paper:#FFFDF7;--forest:#2F7A4B;--amber:#F6C453}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--paper);font:700 16px Nunito,system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px}
+h1{font:600 22px Fredoka,sans-serif;margin:0 16px 0 0}
+button{font:800 15px Nunito,sans-serif;border:2px solid var(--ink);border-radius:999px;padding:8px 14px;background:var(--cream);color:var(--ink);cursor:pointer;min-height:44px}
+button[aria-pressed=true]{background:var(--amber)}button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+#stage{position:relative;margin:0 auto;max-width:min(100vw,calc((100vh - 150px)*16/9));aspect-ratio:16/9}
+#stage img{width:100%;height:100%;display:block;border-radius:8px}
+.hot{position:absolute;border:3px dashed transparent;border-radius:14px;background:none;padding:0;min-height:0}
+.hot:hover,.hot:focus-visible,body.show .hot{border-color:var(--amber);background:rgba(246,196,83,.18)}
+footer{display:flex;gap:8px;align-items:center;justify-content:center;padding:10px}
+#crumb{min-width:320px;text-align:center}
+small{opacity:.8}
+</style></head><body>
+<header><h1>EggVerse prototype</h1><span id="flows"></span>
+<button id="hint" aria-pressed="false" title="Show clickable areas (H)">Show hotspots</button>
+<small>Concept screens — not the live game. Arrow keys / buttons step through a flow.</small></header>
+<div id="stage"><img id="shot" alt=""></div>
+<footer><button id="prev">◂ Back</button><span id="crumb"></span><button id="next">Next ▸</button></footer>
+<script>
+const FLOWS={"A": ["HUD \u2192 Inventory \u2192 Details \u2192 Equip", ["hud-established", "creature-inventory", "creature-details", "creature-details-equipped"]], "B": ["Egg collection \u2192 Hatchery \u2192 Confirm \u2192 Reveal", ["hud-new-player", "hatchery-panel", "hatch-confirm", "hatch-reveal", "creature-details-equipped"]], "C": ["Inventory \u2192 Customization \u2192 Preview \u2192 Equip", ["creature-inventory", "creature-details", "customization", "customization-preview", "customization-equipped"]], "D": ["World Map \u2192 Region Details \u2192 Objective", ["world-map", "world-map-region", "hud-exploration"]], "E": ["Index \u2192 Species Details \u2192 Collection Progress", ["collection-index", "species-details", "collection-progress"]]};const HOT={"hud-new-player": [{"x": 225.0, "y": 705.0, "w": 345.0, "h": 96.0, "to": "hatchery-panel", "label": "Pick up the egg, then go to the Hatchery"}], "hud-established": [{"x": 1578.0, "y": 936.0, "w": 108.0, "h": 108.0, "to": "creature-inventory", "label": "Open Creatures (C)"}], "creature-inventory": [{"x": 957.0, "y": 345.0, "w": 309.0, "h": 393.0, "to": "creature-details", "label": "Open Puddlet"}], "creature-details": [{"x": 885.0, "y": 870.0, "w": 390.0, "h": 96.0, "to": "creature-details-equipped", "label": "Equip"}, {"x": 1305.0, "y": 870.0, "w": 390.0, "h": 96.0, "to": "customization", "label": "Style"}], "hatchery-panel": [{"x": 435.0, "y": 840.0, "w": 660.0, "h": 99.0, "to": "hatch-confirm", "label": "Hatch"}], "hatch-confirm": [{"x": 975.0, "y": 660.0, "w": 330.0, "h": 90.0, "to": "hatch-reveal", "label": "Hatch!"}], "hatch-reveal": [{"x": 975.0, "y": 963.0, "w": 315.0, "h": 81.0, "to": "creature-details-equipped", "label": "Equip Puddlet"}], "customization": [{"x": 930.0, "y": 393.0, "w": 255.0, "h": 315.0, "to": "customization-preview", "label": "Preview Leaf Swirl"}], "customization-preview": [{"x": 1350.0, "y": 906.0, "w": 405.0, "h": 96.0, "to": "customization-equipped", "label": "Equip aura"}], "collection-index": [{"x": 135.0, "y": 294.0, "w": 192.0, "h": 276.0, "to": "species-details", "label": "Sproutling"}], "species-details": [{"x": 405.0, "y": 840.0, "w": 540.0, "h": 90.0, "to": "collection-progress", "label": "Collection progress"}], "world-map": [{"x": 1119.0, "y": 504.0, "w": 222.0, "h": 132.0, "to": "world-map-region", "label": "Blossom Meadows"}], "world-map-region": [{"x": 1386.0, "y": 870.0, "w": 381.0, "h": 84.0, "to": "hud-exploration", "label": "Set as objective"}]};const W=1920,H=1080;
+let flow="A",i=0;
+const $=id=>document.getElementById(id);
+function render(){const seq=FLOWS[flow][1],name=seq[i];$("shot").src="../previews/screens__"+name+".png";$("shot").alt=name;
+document.querySelectorAll(".hot").forEach(e=>e.remove());
+(HOT[name]||[]).forEach(h=>{const b=document.createElement("button");b.className="hot";b.title=h.label;b.setAttribute("aria-label",h.label);
+Object.assign(b.style,{left:h.x/W*100+"%",top:h.y/H*100+"%",width:h.w/W*100+"%",height:h.h/H*100+"%"});
+b.onclick=()=>{const j=seq.indexOf(h.to);if(j>=0){i=j}else{const k=Object.keys(FLOWS).find(f=>FLOWS[f][1].includes(h.to));flow=k;i=FLOWS[k][1].indexOf(h.to)}render()};$("stage").appendChild(b)});
+$("crumb").textContent="Flow "+flow+" · "+FLOWS[flow][0]+" · "+(i+1)+"/"+seq.length+" ("+name+")";
+document.querySelectorAll("#flows button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===flow));}
+Object.keys(FLOWS).forEach(f=>{const b=document.createElement("button");b.textContent=f;b.dataset.f=f;b.title=FLOWS[f][0];b.onclick=()=>{flow=f;i=0;render()};$("flows").appendChild(b)});
+$("prev").onclick=()=>{i=Math.max(0,i-1);render()};$("next").onclick=()=>{i=Math.min(FLOWS[flow][1].length-1,i+1);render()};
+$("hint").onclick=()=>{const on=document.body.classList.toggle("show");$("hint").setAttribute("aria-pressed",on)};
+addEventListener("keydown",e=>{if(e.key==="ArrowRight")$("next").click();if(e.key==="ArrowLeft")$("prev").click();if(e.key==="h"||e.key==="H")$("hint").click()});
+render();
+</script></body></html>

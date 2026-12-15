@@ -1,0 +1,140 @@
+{
+ "hud-new-player": [
+  {
+   "x": 225.0,
+   "y": 705.0,
+   "w": 345.0,
+   "h": 96.0,
+   "to": "hatchery-panel",
+   "label": "Pick up the egg, then go to the Hatchery"
+  }
+ ],
+ "hud-established": [
+  {
+   "x": 1578.0,
+   "y": 936.0,
+   "w": 108.0,
+   "h": 108.0,
+   "to": "creature-inventory",
+   "label": "Open Creatures (C)"
+  }
+ ],
+ "creature-inventory": [
+  {
+   "x": 957.0,
+   "y": 345.0,
+   "w": 309.0,
+   "h": 393.0,
+   "to": "creature-details",
+   "label": "Open Puddlet"
+  }
+ ],
+ "creature-details": [
+  {
+   "x": 885.0,
+   "y": 870.0,
+   "w": 390.0,
+   "h": 96.0,
+   "to": "creature-details-equipped",
+   "label": "Equip"
+  },
+  {
+   "x": 1305.0,
+   "y": 870.0,
+   "w": 390.0,
+   "h": 96.0,
+   "to": "customization",
+   "label": "Style"
+  }
+ ],
+ "hatchery-panel": [
+  {
+   "x": 435.0,
+   "y": 840.0,
+   "w": 660.0,
+   "h": 99.0,
+   "to": "hatch-confirm",
+   "label": "Hatch"
+  }
+ ],
+ "hatch-confirm": [
+  {
+   "x": 975.0,
+   "y": 660.0,
+   "w": 330.0,
+   "h": 90.0,
+   "to": "hatch-reveal",
+   "label": "Hatch!"
+  }
+ ],
+ "hatch-reveal": [
+  {
+   "x": 975.0,
+   "y": 963.0,
+   "w": 315.0,
+   "h": 81.0,
+   "to": "creature-details-equipped",
+   "label": "Equip Puddlet"
+  }
+ ],
+ "customization": [
+  {
+   "x": 930.0,
+   "y": 393.0,
+   "w": 255.0,
+   "h": 315.0,
+   "to": "customization-preview",
+   "label": "Preview Leaf Swirl"
+  }
+ ],
+ "customization-preview": [
+  {
+   "x": 1350.0,
+   "y": 906.0,
+   "w": 405.0,
+   "h": 96.0,
+   "to": "customization-equipped",
+   "label": "Equip aura"
+  }
+ ],
+ "collection-index": [
+  {
+   "x": 135.0,
+   "y": 294.0,
+   "w": 192.0,
+   "h": 276.0,
+   "to": "species-details",
+   "label": "Sproutling"
+  }
+ ],
+ "species-details": [
+  {
+   "x": 405.0,
+   "y": 840.0,
+   "w": 540.0,
+   "h": 90.0,
+   "to": "collection-progress",
+   "label": "Collection progress"
+  }
+ ],
+ "world-map": [
+  {
+   "x": 1119.0,
+   "y": 504.0,
+   "w": 222.0,
+   "h": 132.0,
+   "to": "world-map-region",
+   "label": "Blossom Meadows"
+  }
+ ],
+ "world-map-region": [
+  {
+   "x": 1386.0,
+   "y": 870.0,
+   "w": 381.0,
+   "h": 84.0,
+   "to": "hud-exploration",
+   "label": "Set as objective"
+  }
+ ]
+}

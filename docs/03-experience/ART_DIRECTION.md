@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document ID | EV-UX-003 |
-| Version | 0.1.0 |
+| Version | 0.2.0 |
 | Status | Draft — Pending Owner Review |
 | Last updated | 2026-12-15 |
 
@@ -76,6 +76,30 @@ Colorblind modes remap these hues; icons remain identical.
 - Rounded panels, soft drop shadows, cream/white panels with deep-teal text; accent colors from the element/rarity systems.
 - Icon style: filled, thick-outline, 2-color.
 - Motion: snappy (150–250 ms) easing; celebratory moments may be longer but skippable.
+- **Prompt 05 (v0.2.0):** these rules are now specified as tokens and components:
+  - [BRAND_GUIDELINES](BRAND_GUIDELINES.md) — logo, palette, type;
+  - [UI_DESIGN_SYSTEM](UI_DESIGN_SYSTEM.md) — tokens, contrast, components;
+  - [UI_SCREEN_SPECIFICATIONS](UI_SCREEN_SPECIFICATIONS.md) — screens and flows;
+  - [FIGMA_HANDOFF](FIGMA_HANDOFF.md) — Roblox mapping.
+
+  Menus use cream panels; HUD elements over the 3D world use deep-forest chips (D-054). The live slice still uses the older dark-slate `Theme.luau` until the redesign is approved and implemented.
+
+## 7a. Production guides (Prompt 05)
+
+Art production direction lives in `docs/08-art-production/`:
+- [CREATURE_ART_GUIDE](../08-art-production/CREATURE_ART_GUIDE.md)
+- [EGG_ART_GUIDE](../08-art-production/EGG_ART_GUIDE.md)
+- [ENVIRONMENT_ART_GUIDE](../08-art-production/ENVIRONMENT_ART_GUIDE.md)
+- [ANIMATION_VFX_GUIDE](../08-art-production/ANIMATION_VFX_GUIDE.md)
+- [ASSET_PRODUCTION_CATALOG](../08-art-production/ASSET_PRODUCTION_CATALOG.md)
+- [BLENDER_PRODUCTION_PLAN](../08-art-production/BLENDER_PRODUCTION_PLAN.md)
+
+The concept sheets are in `design/`.
+
+**Known gaps between this document and the live slice** (owner decisions, nothing changed in Studio):
+- The Bramble Knot is "purple-thorned" here but brown/red in the slice (D-059).
+- §4's attachment names differ from `AssetManifest` (`Aura` / `Overhead` / `Mouth`). A unified set is proposed in D-056.
+- Stage sizes: §4 says 60 / 80 / 100 %, while ASSET_PIPELINE says scale 1.0 / 1.25 / 1.5. CREATURE_ART_GUIDE §3 proposes using the ASSET_PIPELINE ratios.
 
 ## 8. VFX & audio [P]
 

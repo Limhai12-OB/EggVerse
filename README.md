@@ -14,7 +14,7 @@ EggVerse is a multiplayer Roblox adventure where players explore mysterious worl
 
 ## Project status
 
-**Phase 2 (Technical Architecture) and Phase 3 (Project Initialization) are complete and awaiting project owner review.** Phase 1 design docs are complete. The repository contains the Rojo project, a pinned toolchain, and foundation code: bootstrap, lifecycle, logging, environment detection, typed network contracts with a security guard, a readiness handshake, persistence primitives (in-memory only), content data with validation, plus Lune tests and CI. **No gameplay feature has been implemented yet:** no currency transactions, hatching, evolution or monetization, and no player data is saved. See [PROJECT_STATUS](docs/05-management/PROJECT_STATUS.md).
+**Vertical slice playable (Prompts 03–04); art direction and design system proposed (Prompt 05).** The slice covers coins, egg collection, hatching of the 3 starters, equip and follow, the Bramble Knot puzzle, a reward and the Leaf Swirl aura, all server-authoritative and verified single-player in Studio. Prompt 05 added the brand, design tokens, UI components and screens, concept art and production guides in [`design/`](design/README.md) and `docs/08-art-production/`. These are all **Proposed**: there is no Figma file, and no final 3D assets exist yet. Open items: multiplayer, real DataStore, device and controller testing, and 12-player performance. See [PROJECT_STATUS](docs/05-management/PROJECT_STATUS.md).
 
 ## Quick start
 
@@ -55,6 +55,10 @@ Excluded from MVP: trading, breeding, large open worlds, ranked PvP, marketplace
 | **03 Experience** | [UI_UX_REQUIREMENTS](docs/03-experience/UI_UX_REQUIREMENTS.md) | EV-UX-001 | Screens, input, accessibility |
 | | [PLAYER_JOURNEY](docs/03-experience/PLAYER_JOURNEY.md) | EV-UX-002 | Emotional journey and friction points |
 | | [ART_DIRECTION](docs/03-experience/ART_DIRECTION.md) | EV-UX-003 | Style, color systems, originality review |
+| | [BRAND_GUIDELINES](docs/03-experience/BRAND_GUIDELINES.md) | EV-UX-004 | Logo, palette, type, usage |
+| | [UI_DESIGN_SYSTEM](docs/03-experience/UI_DESIGN_SYSTEM.md) | EV-UX-005 | Tokens, contrast, components |
+| | [UI_SCREEN_SPECIFICATIONS](docs/03-experience/UI_SCREEN_SPECIFICATIONS.md) | EV-UX-006 | Screens, states, flows A–E |
+| | [FIGMA_HANDOFF](docs/03-experience/FIGMA_HANDOFF.md) | EV-UX-007 | Figma plan, Roblox primitive mapping |
 | **04 Business** | [MONETIZATION_STRATEGY](docs/04-business/MONETIZATION_STRATEGY.md) | EV-BIZ-001 | Ethical cosmetic monetization |
 | | [LIVE_OPERATIONS](docs/04-business/LIVE_OPERATIONS.md) | EV-BIZ-002 | Cadence, KPIs, safety operations |
 | **05 Management** | [PROJECT_STATUS](docs/05-management/PROJECT_STATUS.md) | EV-MGT-001 | Status, consistency review, next steps |
@@ -81,6 +85,12 @@ Excluded from MVP: trading, breeding, large open worlds, ranked PvP, marketplace
 | | [CI_CD](docs/07-engineering/CI_CD.md) | EV-ENG-006 | GitHub Actions pipeline |
 | | [VERTICAL_SLICE_PLAN](docs/07-engineering/VERTICAL_SLICE_PLAN.md) | EV-ENG-007 | Next milestone (M0.5) |
 | | [AI_AGENT_WORKFLOW](docs/07-engineering/AI_AGENT_WORKFLOW.md) | EV-ENG-008 | Studio MCP, Rojo/Studio ownership, agent rules ([AGENTS.md](AGENTS.md)) |
+| **08 Art production** | [CREATURE_ART_GUIDE](docs/08-art-production/CREATURE_ART_GUIDE.md) | EV-ART-001 | Starter concepts, scale, attachments |
+| | [EGG_ART_GUIDE](docs/08-art-production/EGG_ART_GUIDE.md) | EV-ART-002 | Egg family, states, hatch rules |
+| | [ENVIRONMENT_ART_GUIDE](docs/08-art-production/ENVIRONMENT_ART_GUIDE.md) | EV-ART-003 | Green Valley direction |
+| | [ANIMATION_VFX_GUIDE](docs/08-art-production/ANIMATION_VFX_GUIDE.md) | EV-ART-004 | Timing, VFX budgets, reduced motion |
+| | [ASSET_PRODUCTION_CATALOG](docs/08-art-production/ASSET_PRODUCTION_CATALOG.md) | EV-ART-005 | Asset list and specifications |
+| | [BLENDER_PRODUCTION_PLAN](docs/08-art-production/BLENDER_PRODUCTION_PLAN.md) | EV-ART-006 | Blender milestones (not started) |
 
 ## Conventions
 
@@ -111,10 +121,12 @@ EggVerse/
 ├── src/{shared,server,client}/   Luau source (Rojo)
 ├── tests/                        Lune unit & smoke tests
 ├── assets/                       exported reusable models
+├── design/                       brand, tokens, UI + concept SVGs, previews, prototype (Prompt 05)
 └── docs/
     ├── 01-product/ … 05-management/   Phase 1 design
     ├── 06-architecture/               Phase 2 architecture + ADR/
-    └── 07-engineering/                setup, standards, testing, CI, vertical slice
+    ├── 07-engineering/                setup, standards, testing, CI, vertical slice
+    └── 08-art-production/             art guides, asset catalog, Blender plan
 ```
 
 Details: [PROJECT_STRUCTURE](docs/07-engineering/PROJECT_STRUCTURE.md).

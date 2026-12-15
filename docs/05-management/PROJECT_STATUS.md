@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document ID | EV-MGT-001 |
-| Version | 0.3.0 |
+| Version | 0.4.0 |
 | Status | Current |
 | Last updated | 2026-12-15 |
 
@@ -19,17 +19,18 @@ Project-level status across phases.
 
 | Item | Status |
 |---|---|
-| **Phase** | M0.5 — Vertical slice refinement and QA (Prompt 04) |
-| **State** | ✅ Slice refined and re-verified single-player in Studio (§3.4) — **conditionally accepted**: live multiplayer checks (§3.4.6) are an owner step. ⏸ Stopped after Prompt 04; Prompt 05 needs owner approval |
+| **Phase** | M0.6 — Art direction, brand and design system (Prompt 05) |
+| **State** | ✅ Prompt 05 design deliverables in the repo (§3.5) — **conditionally complete**: no Figma file (connector disconnected). Everything is Proposed pending owner review. ⏸ Stopped after Prompt 05; Blender production needs owner approval |
 | Phase 1 | ✅ Complete (design docs); corrections applied in Phase 2 (see §5.1) |
 | Gameplay code | ✅ Vertical slice: Coins, personal egg spawns, single hatch (3 starters), equip + follower, Grow/Burn/Soak on P-01, reward once, Leaf Swirl aura, HUD and guided goals. **Not implemented:** evolution, quests, essence, batch hatching, other zones, monetization |
 | Technical infrastructure | ✅ Rojo project, pinned toolchain (Rokit), bootstrap & lifecycle, logging, environment, typed contracts, readiness handshake, persistence primitives (in-memory), content data + validator, Lune tests, CI workflow |
-| Final assets | None (slice art is procedural code + the GreenValleyBuilder world; ADR-0011) |
+| Final assets | None (slice art is procedural code + the GreenValleyBuilder world; ADR-0011). Prompt 05 added **2D direction only**: no 3D models, rigs or uploads |
 | Foundation verification (Prompt 02.1) | ✅ Complete 2026-12-15 — §3.1 |
 | Foundation acceptance (Prompt 02.2) | ✅ **Accepted for single-player / agent-verifiable scope 2026-12-15** — local place file `places/EggVerse-dev.rbxl`, MCP connection, live Rojo sync, MCP saving, playtests all pass (§3.2). ⏳ **Open: two-client multiplayer checks** (§3.2.1, owner) |
 | Vertical slice (Prompt 03) | ✅ Implemented 2026-12-15 — §3.3; exit-criteria status in [VERTICAL_SLICE_PLAN §7](../07-engineering/VERTICAL_SLICE_PLAN.md#7-implementation-status-prompt-03-2026-12-15) |
 | Refinement and QA (Prompt 04) | ✅ 2026-12-15 — §3.4 (bypass sealed, hatch/HUD/sign/egg fixes, 200 tests). ⏳ Multiplayer: owner checklist §3.4.6 |
-| Next milestone | Owner review of Prompt 04 → run §3.4.6 → approve Prompt 05. **Do not start without approval** |
+| Art direction and design system (Prompt 05) | ✅ 2026-12-15 — §3.5 (brand, tokens, components, 26 screens/sheets, concept art, production docs, prototype A–E). ⚠ Figma not created (blocker in FIGMA_HANDOFF §1) |
+| Next milestone | Owner review of Prompt 05 (D-051 … D-061) → reconnect Figma (optional) → approve Blender milestone B-1 ([BLENDER_PRODUCTION_PLAN](../08-art-production/BLENDER_PRODUCTION_PLAN.md)). **Do not start without approval** |
 
 ### 3.1 Studio runtime verification (Prompt 02.1) — 2026-12-15
 
@@ -212,6 +213,39 @@ Run §3.3.4 M-1…M-8, then:
 | M-13 | Signs and markers | Both clients see readable signs; each sees their own goal marker |
 
 Record date, Studio version and pass/fail per row here. Until then multiplayer acceptance is **open**.
+
+### 3.5 Art direction, brand and design system (Prompt 05) — 2026-12-15
+
+**Delivered** (all Proposed; decisions D-051 … D-061):
+
+| Area | Where |
+|---|---|
+| Brand: 3 logo concepts, selected Hatch Orbit, primary / secondary / icon / wordmark / mono, usage sheet | `design/brand/`, [BRAND_GUIDELINES](../03-experience/BRAND_GUIDELINES.md) |
+| Tokens (DTCG), colour with measured contrast, typography, iconography and shapes | `design/tokens/`, `design/foundations/`, [UI_DESIGN_SYSTEM](../03-experience/UI_DESIGN_SYSTEM.md) |
+| Components with 7 states, plus controller focus and touch | `design/components/` |
+| Screens: HUD (new, established, puzzle, exploration, phone), creatures, eggs and hatching (storyboard, reduced motion), Style Studio, evolution, index, world map, tutorial and feedback, responsive, before/after | `design/screens/`, [UI_SCREEN_SPECIFICATIONS](../03-experience/UI_SCREEN_SPECIFICATIONS.md) |
+| Click-through prototype, flows A–E | `design/prototype/index.html` |
+| Concept art: Sproutling, Emberpup, Puddlet; eggs; Green Valley top-down + 2 views + kit; motion timing | `design/creatures/`, `eggs/`, `environment/`, `motion/` |
+| Production docs | `docs/08-art-production/` (creature, egg, environment, animation and VFX guides; asset catalog; Blender plan) |
+| Handoff and Roblox primitive mapping (no React Lua) | [FIGMA_HANDOFF](../03-experience/FIGMA_HANDOFF.md) |
+
+**Checks:**
+- `scripts/check.sh` passes: 211 tests, 0 failed. This includes the new `DesignTokens.spec`, which runs 11 tests on token validity, contrast, rarity shapes and Theme parity.
+- No file in `src/` changed.
+- The Studio world was not modified; only screen captures were taken during the owner's playtest.
+
+**Not done / limitations:**
+- **No Figma file.** The claude.ai Figma connector disconnected during the session. Owner setup steps are in FIGMA_HANDOFF §2.
+- No 3D models, rigs, animations or uploads (out of scope).
+- The redesign is not implemented in Roblox: the live UI still uses the dark-slate `Theme.luau`.
+- The baseline Studio captures were not stored as files; the before/after sheet uses a labelled schematic.
+
+**Outstanding engineering requirements (still open from Prompts 02–04):**
+- live two-client multiplayer (§3.4.6);
+- real DataStore;
+- testing on a real mobile device;
+- controller testing;
+- 12-player performance.
 
 ## 4. Phase 1 deliverables
 

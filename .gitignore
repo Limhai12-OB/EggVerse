@@ -28,3 +28,7 @@ roblox.yml
 *.env
 *.pem
 open-cloud-*.key
+
+# Python caches (design/tools generators)
+__pycache__/
+*.pyc
