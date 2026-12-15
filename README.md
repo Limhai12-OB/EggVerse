@@ -14,7 +14,7 @@ EggVerse is a multiplayer Roblox adventure where players explore mysterious worl
 
 ## Project status
 
-**Vertical slice playable (Prompts 03–04); art direction and design system proposed (Prompt 05).** The slice covers coins, egg collection, hatching of the 3 starters, equip and follow, the Bramble Knot puzzle, a reward and the Leaf Swirl aura, all server-authoritative and verified single-player in Studio. Prompt 05 added the brand, design tokens, UI components and screens, concept art and production guides in [`design/`](design/README.md) and `docs/08-art-production/`. These are all **Proposed**: there is no Figma file, and no final 3D assets exist yet. Open items: multiplayer, real DataStore, device and controller testing, and 12-player performance. See [PROJECT_STATUS](docs/05-management/PROJECT_STATUS.md).
+**Vertical slice playable (Prompts 03–04); art direction and design system proposed (Prompt 05).** The slice covers coins, egg collection, hatching of the 3 starters, equip and follow, the Bramble Knot puzzle, a reward and the Leaf Swirl aura, all server-authoritative and verified single-player in Studio. Prompt 05 added the brand, design tokens, UI components and screens, concept art and production guides in [`design/`](design/README.md) and `docs/08-art-production/`. These are all **Proposed**: there is no Figma file, and no final 3D assets exist yet. Prompt 06 added a headless Blender pipeline (`assets/blender/`, `python3 assets/blender/scripts/evtool.py`) with a calibration block, a test Meadow Egg and a rigged Sproutling prototype; nothing has been imported or uploaded to Roblox. Open items: multiplayer, real DataStore, device and controller testing, and 12-player performance. See [PROJECT_STATUS](docs/05-management/PROJECT_STATUS.md).
 
 ## Quick start
 
@@ -90,7 +90,15 @@ Excluded from MVP: trading, breeding, large open worlds, ranked PvP, marketplace
 | | [ENVIRONMENT_ART_GUIDE](docs/08-art-production/ENVIRONMENT_ART_GUIDE.md) | EV-ART-003 | Green Valley direction |
 | | [ANIMATION_VFX_GUIDE](docs/08-art-production/ANIMATION_VFX_GUIDE.md) | EV-ART-004 | Timing, VFX budgets, reduced motion |
 | | [ASSET_PRODUCTION_CATALOG](docs/08-art-production/ASSET_PRODUCTION_CATALOG.md) | EV-ART-005 | Asset list and specifications |
-| | [BLENDER_PRODUCTION_PLAN](docs/08-art-production/BLENDER_PRODUCTION_PLAN.md) | EV-ART-006 | Blender milestones (not started) |
+| | [BLENDER_PRODUCTION_PLAN](docs/08-art-production/BLENDER_PRODUCTION_PLAN.md) | EV-ART-006 | Blender milestones (pipeline ready, B-1 needs approval) |
+| | [BLENDER_SETUP](docs/08-art-production/BLENDER_SETUP.md) | EV-ART-007 | Blender install, discovery, verification, MCP evaluation |
+| | [BLENDER_AGENT_WORKFLOW](docs/08-art-production/BLENDER_AGENT_WORKFLOW.md) | EV-ART-008 | `evtool.py` commands and agent rules |
+| | [ASSET_PIPELINE_BLENDER](docs/08-art-production/ASSET_PIPELINE_BLENDER.md) | EV-ART-009 | Pipeline architecture, axes, budgets, performance |
+| | [ASSET_NAMING_CONVENTIONS](docs/08-art-production/ASSET_NAMING_CONVENTIONS.md) | EV-ART-010 | Ids, objects, bones, clips, files |
+| | [ASSET_VALIDATION](docs/08-art-production/ASSET_VALIDATION.md) | EV-ART-011 | Manifest schema and checks |
+| | [ROBLOX_ASSET_IMPORT](docs/08-art-production/ROBLOX_ASSET_IMPORT.md) | EV-ART-012 | Studio import, calibration, owner steps |
+| | [MATERIAL_TEXTURE_GUIDE](docs/08-art-production/MATERIAL_TEXTURE_GUIDE.md) | EV-ART-013 | Palette atlas, material library |
+| | [RIGGING_ANIMATION_GUIDE](docs/08-art-production/RIGGING_ANIMATION_GUIDE.md) | EV-ART-014 | Rig and animation conventions |
 
 ## Conventions
 
@@ -120,13 +128,13 @@ EggVerse/
 ├── .github/workflows/ci.yml · scripts/check.sh
 ├── src/{shared,server,client}/   Luau source (Rojo)
 ├── tests/                        Lune unit & smoke tests
-├── assets/                       exported reusable models
+├── assets/                       exported models; assets/blender/ = Blender pipeline (Prompt 06)
 ├── design/                       brand, tokens, UI + concept SVGs, previews, prototype (Prompt 05)
 └── docs/
     ├── 01-product/ … 05-management/   Phase 1 design
     ├── 06-architecture/               Phase 2 architecture + ADR/
     ├── 07-engineering/                setup, standards, testing, CI, vertical slice
-    └── 08-art-production/             art guides, asset catalog, Blender plan
+    └── 08-art-production/             art guides, asset catalog, Blender pipeline docs
 ```
 
 Details: [PROJECT_STRUCTURE](docs/07-engineering/PROJECT_STRUCTURE.md).

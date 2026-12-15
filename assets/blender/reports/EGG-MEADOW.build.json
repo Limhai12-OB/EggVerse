@@ -1,0 +1,289 @@
+{
+  "asset": "EGG-MEADOW",
+  "blenderVersion": "5.3.0",
+  "blenderBuildHash": "02f0899d78e3",
+  "pythonVersion": "3.13.13",
+  "quick": false,
+  "stats": {
+    "vertices": 251,
+    "faces": 284,
+    "triangles": 486,
+    "ngons": 0,
+    "looseVertices": 0,
+    "looseEdges": 0,
+    "nonManifoldEdges": 0,
+    "degenerateFaces": 0,
+    "duplicateVertices": 0,
+    "components": 4,
+    "inconsistentNormals": 0,
+    "uvOutOfRange": 0,
+    "unweightedVertices": 0,
+    "rootInfluencedVertices": 0,
+    "meshes": [
+      {
+        "name": "SM_MeadowEgg_Shell",
+        "vertices": 194,
+        "faces": 216,
+        "triangles": 384,
+        "ngons": 0,
+        "looseVertices": 0,
+        "looseEdges": 0,
+        "nonManifoldEdges": 0,
+        "degenerateFaces": 0,
+        "duplicateVertices": 0,
+        "components": 1,
+        "inconsistentNormals": 0,
+        "uvLayers": 1,
+        "hasUV": true,
+        "uvOutOfRange": 0,
+        "materialSlots": 1,
+        "materials": [
+          "M_MeadowEgg"
+        ],
+        "transformsApplied": true,
+        "boundsMin": [
+          -0.8414,
+          -0.8431,
+          0.0
+        ],
+        "boundsMax": [
+          0.8414,
+          0.8431,
+          2.2
+        ]
+      },
+      {
+        "name": "SM_MeadowEgg_Sprout",
+        "vertices": 57,
+        "faces": 68,
+        "triangles": 102,
+        "ngons": 0,
+        "looseVertices": 0,
+        "looseEdges": 0,
+        "nonManifoldEdges": 0,
+        "degenerateFaces": 0,
+        "duplicateVertices": 0,
+        "components": 3,
+        "inconsistentNormals": 0,
+        "uvLayers": 1,
+        "hasUV": true,
+        "uvOutOfRange": 0,
+        "materialSlots": 1,
+        "materials": [
+          "M_MeadowEgg"
+        ],
+        "transformsApplied": true,
+        "boundsMin": [
+          -0.3932,
+          -0.0805,
+          2.1328
+        ],
+        "boundsMax": [
+          0.3932,
+          0.1163,
+          2.6247
+        ]
+      }
+    ],
+    "materialSlots": 1,
+    "materialSlotsMin": 1,
+    "uvLayers": 1,
+    "hasUV": true,
+    "transformsApplied": true,
+    "maxInfluences": 0,
+    "boundsMin": [
+      -0.8414,
+      -0.8431,
+      0.0
+    ],
+    "boundsMax": [
+      0.8414,
+      0.8431,
+      2.6247
+    ],
+    "dimensions": [
+      1.6828,
+      1.6862,
+      2.6247
+    ],
+    "dimensionsRoblox": [
+      1.6828,
+      2.6247,
+      1.6862
+    ],
+    "textures": [
+      {
+        "name": "T_MeadowEgg_Albedo",
+        "size": [
+          128,
+          128
+        ]
+      }
+    ],
+    "bones": [],
+    "armatureTransformApplied": true,
+    "actions": {},
+    "attachments": {}
+  },
+  "deformation": [],
+  "attachmentFollow": [],
+  "exports": [
+    {
+      "path": "MeadowEgg.fbx",
+      "bytes": 31436,
+      "format": "fbx",
+      "contents": "mesh",
+      "clip": null
+    },
+    {
+      "path": "MeadowEgg.glb",
+      "bytes": 37572,
+      "format": "glb",
+      "contents": "mesh",
+      "clip": null
+    }
+  ],
+  "blend": {
+    "file": "EGG-MEADOW.blend",
+    "bytes": 97048
+  },
+  "texture": {
+    "file": "T_MeadowEgg_Albedo.png",
+    "bytes": 1217
+  },
+  "renders": [
+    "previews/MeadowEgg_front.png",
+    "previews/MeadowEgg_right.png",
+    "previews/MeadowEgg_rear.png",
+    "previews/MeadowEgg_threeq.png",
+    "previews/MeadowEgg_top.png",
+    "previews/MeadowEgg_sheet.png",
+    "previews/MeadowEgg_scale.png",
+    "previews/MeadowEgg_turntable.png"
+  ],
+  "render": {
+    "engine": "BLENDER_EEVEE",
+    "size": 512,
+    "samples": 16
+  },
+  "reimport": [
+    {
+      "file": "MeadowEgg.fbx",
+      "meshes": 2,
+      "triangles": 486,
+      "bones": 0,
+      "actions": [],
+      "images": [
+        "T_MeadowEgg_Albedo"
+      ],
+      "boundsMin": [
+        -0.8414,
+        -0.8431,
+        0.0
+      ],
+      "boundsMax": [
+        0.8414,
+        0.8431,
+        2.6247
+      ],
+      "dimensions": [
+        1.6828,
+        1.6861,
+        2.6247
+      ]
+    },
+    {
+      "file": "MeadowEgg.glb",
+      "meshes": 2,
+      "triangles": 486,
+      "bones": 0,
+      "actions": [],
+      "images": [
+        "T_MeadowEgg_Albedo"
+      ],
+      "boundsMin": [
+        -0.8414,
+        -0.8431,
+        0.0
+      ],
+      "boundsMax": [
+        0.8414,
+        0.8431,
+        2.6247
+      ],
+      "dimensions": [
+        1.6828,
+        1.6861,
+        2.6247
+      ]
+    }
+  ],
+  "timings": {
+    "generateSeconds": 0.052,
+    "inspectSeconds": 0.002,
+    "exportSeconds": 0.027,
+    "saveSeconds": 0.003,
+    "renderSeconds": 2.047,
+    "reimportSeconds": 0.064,
+    "wallSeconds": 2.75
+  },
+  "notes": [
+    "sprout sway pivot: stem base, Roblox (0, 2.2, 0)"
+  ],
+  "files": {
+    "assets/blender/source/EGG-MEADOW.blend": {
+      "sha256": "f512b121eada963cfef0d8b709680b32450ffd25354f388cf80343c507c6f580",
+      "bytes": 97048
+    },
+    "assets/blender/exports/EGG-MEADOW/MeadowEgg.fbx": {
+      "sha256": "d2258677379270af3a4cbe068768a4015c9a20df77daa99a8e3b1be6f6ba1b58",
+      "bytes": 31436
+    },
+    "assets/blender/exports/EGG-MEADOW/MeadowEgg.glb": {
+      "sha256": "2d22656dbbf952b460c3e3699e8073e2e696458d6ed7a7b2a1b22eebfccdd4f7",
+      "bytes": 37572
+    },
+    "assets/blender/textures/T_MeadowEgg_Albedo.png": {
+      "sha256": "5fb28948e60eeb6e8f24ed03aefce25994d0b455ef4d4e165fb38a7136adb0fa",
+      "bytes": 1217
+    },
+    "assets/blender/previews/EGG-MEADOW/MeadowEgg_front.png": {
+      "sha256": "23d52b9145fbaed577db47191fb66b38d03315db023a8a68c2cd5c2237703c07",
+      "bytes": 126612
+    },
+    "assets/blender/previews/EGG-MEADOW/MeadowEgg_rear.png": {
+      "sha256": "204ef5324c25eae6b22def050fc1c406744ca955d59bb36f837aee6b1550e50b",
+      "bytes": 123998
+    },
+    "assets/blender/previews/EGG-MEADOW/MeadowEgg_right.png": {
+      "sha256": "d9d0b90a2b03a9cafefa4a6526f9eccf61b383e1a372ad413a5656ac37302325",
+      "bytes": 119442
+    },
+    "assets/blender/previews/EGG-MEADOW/MeadowEgg_scale.png": {
+      "sha256": "4f1e09b1a50de6829d8f3e7caf4818e42c8049909f481e44a28778dc1929e8b4",
+      "bytes": 113947
+    },
+    "assets/blender/previews/EGG-MEADOW/MeadowEgg_sheet.png": {
+      "sha256": "b14dab32c56bb42371f205d4dcfa72ad1af350d15119b82c1fb5f67171930d99",
+      "bytes": 322374
+    },
+    "assets/blender/previews/EGG-MEADOW/MeadowEgg_threeq.png": {
+      "sha256": "f30fe3826b48839a1a0113ed142c0381ed696b7ee7ed72b62f7c3338b37d79ca",
+      "bytes": 101181
+    },
+    "assets/blender/previews/EGG-MEADOW/MeadowEgg_top.png": {
+      "sha256": "4dbfa43918250fd2cb23edbd69e0f4a0d675b6b34b6c5419030d8c22604fa832",
+      "bytes": 113631
+    },
+    "assets/blender/previews/EGG-MEADOW/MeadowEgg_turntable.png": {
+      "sha256": "54beca58b26357148b0f504b676523003f04004da0823c67b05e32729d364bc9",
+      "bytes": 125213
+    }
+  },
+  "validation": {
+    "errors": 0,
+    "warnings": 0,
+    "status": "pass"
+  },
+  "builtAt": "2026-12-15T16:16:58"
+}

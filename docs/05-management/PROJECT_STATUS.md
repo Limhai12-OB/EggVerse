@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document ID | EV-MGT-001 |
-| Version | 0.4.0 |
+| Version | 0.5.0 |
 | Status | Current |
 | Last updated | 2026-12-15 |
 
@@ -19,18 +19,19 @@ Project-level status across phases.
 
 | Item | Status |
 |---|---|
-| **Phase** | M0.6 — Art direction, brand and design system (Prompt 05) |
-| **State** | ✅ Prompt 05 design deliverables in the repo (§3.5) — **conditionally complete**: no Figma file (connector disconnected). Everything is Proposed pending owner review. ⏸ Stopped after Prompt 05; Blender production needs owner approval |
+| **Phase** | M0.7 — Blender setup and automated 3D asset pipeline (Prompt 06) |
+| **State** | ✅ Prompt 06 pipeline in the repo (§3.6) — **conditionally complete**: Studio 3D-Importer calibration and any upload need the owner (no upload was authorised). ⏸ Stopped after Prompt 06; Prompt 07 not started |
 | Phase 1 | ✅ Complete (design docs); corrections applied in Phase 2 (see §5.1) |
 | Gameplay code | ✅ Vertical slice: Coins, personal egg spawns, single hatch (3 starters), equip + follower, Grow/Burn/Soak on P-01, reward once, Leaf Swirl aura, HUD and guided goals. **Not implemented:** evolution, quests, essence, batch hatching, other zones, monetization |
 | Technical infrastructure | ✅ Rojo project, pinned toolchain (Rokit), bootstrap & lifecycle, logging, environment, typed contracts, readiness handshake, persistence primitives (in-memory), content data + validator, Lune tests, CI workflow |
-| Final assets | None (slice art is procedural code + the GreenValleyBuilder world; ADR-0011). Prompt 05 added **2D direction only**: no 3D models, rigs or uploads |
+| Final assets | None. Slice art is procedural code + the GreenValleyBuilder world (ADR-0011). Prompt 06 added **pipeline prototypes only** (calibration block, test Meadow Egg, simplified Sproutling), not final art and not imported |
 | Foundation verification (Prompt 02.1) | ✅ Complete 2026-12-15 — §3.1 |
 | Foundation acceptance (Prompt 02.2) | ✅ **Accepted for single-player / agent-verifiable scope 2026-12-15** — local place file `places/EggVerse-dev.rbxl`, MCP connection, live Rojo sync, MCP saving, playtests all pass (§3.2). ⏳ **Open: two-client multiplayer checks** (§3.2.1, owner) |
 | Vertical slice (Prompt 03) | ✅ Implemented 2026-12-15 — §3.3; exit-criteria status in [VERTICAL_SLICE_PLAN §7](../07-engineering/VERTICAL_SLICE_PLAN.md#7-implementation-status-prompt-03-2026-12-15) |
 | Refinement and QA (Prompt 04) | ✅ 2026-12-15 — §3.4 (bypass sealed, hatch/HUD/sign/egg fixes, 200 tests). ⏳ Multiplayer: owner checklist §3.4.6 |
 | Art direction and design system (Prompt 05) | ✅ 2026-12-15 — §3.5 (brand, tokens, components, 26 screens/sheets, concept art, production docs, prototype A–E). ⚠ Figma not created (blocker in FIGMA_HANDOFF §1) |
-| Next milestone | Owner review of Prompt 05 (D-051 … D-061) → reconnect Figma (optional) → approve Blender milestone B-1 ([BLENDER_PRODUCTION_PLAN](../08-art-production/BLENDER_PRODUCTION_PLAN.md)). **Do not start without approval** |
+| Blender pipeline (Prompt 06) | ✅ 2026-12-15 — §3.6 (Blender 5.3.0, `evtool.py`, validator, 3 prototype assets, AssetResolver, CI step). ⏳ 3D Importer calibration + uploads: owner ([ROBLOX_ASSET_IMPORT §4](../08-art-production/ROBLOX_ASSET_IMPORT.md#4-calibration-procedure-owner)) |
+| Next milestone | Owner review of Prompt 05 (D-051 … D-061) and Prompt 06 (D-062 … D-071) → owner calibration import of DEV-CAL-001 → approve Blender milestone B-1 / Prompt 07. **Do not start without approval** |
 
 ### 3.1 Studio runtime verification (Prompt 02.1) — 2026-12-15
 
@@ -244,6 +245,46 @@ Record date, Studio version and pass/fail per row here. Until then multiplayer a
 - live two-client multiplayer (§3.4.6);
 - real DataStore;
 - testing on a real mobile device;
+- controller testing;
+- 12-player performance.
+
+### 3.6 Blender setup and automated 3D asset pipeline (Prompt 06) — 2026-12-15
+
+**Delivered** (decisions D-062 … D-071, all Proposed):
+
+| Area | Where |
+|---|---|
+| Blender 5.3.0 (arm64, bundled Python 3.13.13) found at the standard location; nothing installed; configurable discovery (`BLENDER_BIN` → PATH → Spotlight → standard paths) | [BLENDER_SETUP](../08-art-production/BLENDER_SETUP.md) |
+| CLI `assets/blender/scripts/evtool.py`: doctor, list, build/render (staging → validate → promote), validate, clean, rebuild, test; exit codes 0/1/2/3/4; approved assets protected | [BLENDER_AGENT_WORKFLOW](../08-art-production/BLENDER_AGENT_WORKFLOW.md) |
+| bpy library (scene, watertight geometry, palette-atlas material, rig, stats, render, export, round-trip re-import) and generators | `assets/blender/scripts/` |
+| Manifest schema v1, validator (~70 check codes), JSON + Markdown reports, 28 Python tests, Lune `AssetPipeline.spec` (6 tests), CI step `scripts/check.sh assets` | [ASSET_VALIDATION](../08-art-production/ASSET_VALIDATION.md) |
+| DEV-CAL-001 calibration block (4 × 3 × 2 studs, asymmetric): FBX + GLB round trip exact; Studio EditableMesh check (no upload) confirms the axis mapping | [ASSET_PIPELINE_BLENDER §4](../08-art-production/ASSET_PIPELINE_BLENDER.md#4-coordinate-system-and-units-verified) |
+| EGG-MEADOW test egg: shell 384 + sprout 102 tris, 128² atlas, 2.2-stud shell, previews, FBX/GLB | `assets/blender/{source,exports,previews}/EGG-MEADOW` |
+| CRT-001_S1 simplified Sproutling: 848 tris, 10 bones, ≤ 2 influences, Idle (61 f) + Walk (31 f) at 30 fps, 7 D-056 attachments, cosmetic-follow test, pose sheet | [RIGGING_ANIMATION_GUIDE](../08-art-production/RIGGING_ANIMATION_GUIDE.md) |
+| Material library (12 families, 32 swatches), naming conventions, import guide | [MATERIAL_TEXTURE_GUIDE](../08-art-production/MATERIAL_TEXTURE_GUIDE.md), [ASSET_NAMING_CONVENTIONS](../08-art-production/ASSET_NAMING_CONVENTIONS.md), [ROBLOX_ASSET_IMPORT](../08-art-production/ROBLOX_ASSET_IMPORT.md) |
+| Runtime: `src/client/Art/AssetResolver.luau` (Imported → procedural → placeholder for creatures **and eggs**), `AssetManifest.ATTACHMENT_OFFSETS`, `pipelineId` links | [ASSET_PIPELINE §8.1](../06-architecture/ASSET_PIPELINE.md) |
+
+**Runtime verification (Studio MCP, EggVerse-dev.rbxl, 2026-12-15):**
+- Rojo sync of `AssetResolver` confirmed.
+- **Resolver test** in Edit mode with a temporary Part stand-in, then removed: the Imported path, the attachment creation and the procedural/missing/no-Root fallbacks all behaved as designed, with one warning per asset.
+- **Calibration geometry** rebuilt with EditableMesh (no upload, then removed): 3.9 × 3 × 1.9 studs (letters omitted), mast +X, arrow −Z, faces correct.
+- **Gameplay smoke playtest:** collect (GV-EGG-01, via the ProximityPrompt) → Hatchery panel (procedural egg) → hatch CRT-001 → equip → follower with Root + Aura/Overhead/Mouth.
+- No EggVerse errors. Only the known test-avatar `rbxassetid://203785492` message appeared.
+- The place was not saved because it had no intentional modifications.
+
+**Not verified / owner actions:**
+- Studio **3D Importer** behaviour (scale unit, yaw, embedded texture, bones) needs an owner import of DEV-CAL-001, which uploads a dev mesh.
+- Rig and animation import into Roblox were not tested; runtime animation playback is not implemented.
+- Blender MCP was evaluated and not installed.
+
+**Checks:** `scripts/check.sh` passes: 217 Lune tests (13 spec files), 28 pipeline tests, static validation 3 assets / 0 errors / 0 warnings, Rojo build.
+
+**Outstanding (unchanged):**
+- Figma native deliverables;
+- final visual approval;
+- live multiplayer;
+- real DataStore;
+- mobile testing;
 - controller testing;
 - 12-player performance.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# EggVerse quality gate. Usage: scripts/check.sh [all|format|format-fix|lint|typecheck|test|build]
+# EggVerse quality gate. Usage: scripts/check.sh [all|format|format-fix|lint|typecheck|test|assets|build]
 # Runs the same steps locally and in CI. Tools are pinned in rokit.toml.
 set -euo pipefail
 
@@ -42,6 +42,18 @@ test_() {
 	lune run tests/run.luau
 }
 
+assets() {
+	# Blender asset pipeline: unit tests + static validation of manifests, recorded builds and
+	# exported files. Needs only python3 (stdlib); Blender is NOT required (docs/08-art-production/ASSET_VALIDATION.md).
+	step "Asset pipeline (python3, no Blender)"
+	command -v python3 >/dev/null || {
+		echo "python3 is required for the asset checks" >&2
+		exit 1
+	}
+	PYTHONDONTWRITEBYTECODE=1 python3 assets/blender/scripts/evtool.py test
+	PYTHONDONTWRITEBYTECODE=1 python3 assets/blender/scripts/evtool.py validate --static
+}
+
 build() {
 	step "Rojo build"
 	mkdir -p build
@@ -55,6 +67,7 @@ all)
 	lint
 	typecheck
 	test_
+	assets
 	build
 	;;
 format) format ;;
@@ -62,6 +75,7 @@ format-fix) format_fix ;;
 lint) lint ;;
 typecheck) typecheck ;;
 test) test_ ;;
+assets) assets ;;
 build) build ;;
 *)
 	echo "Unknown step: $1" >&2

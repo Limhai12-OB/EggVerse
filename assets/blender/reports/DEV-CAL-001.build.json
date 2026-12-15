@@ -1,0 +1,268 @@
+{
+  "asset": "DEV-CAL-001",
+  "blenderVersion": "5.3.0",
+  "blenderBuildHash": "02f0899d78e3",
+  "pythonVersion": "3.13.13",
+  "quick": false,
+  "stats": {
+    "vertices": 238,
+    "faces": 179,
+    "triangles": 356,
+    "ngons": 0,
+    "looseVertices": 0,
+    "looseEdges": 0,
+    "nonManifoldEdges": 0,
+    "degenerateFaces": 0,
+    "duplicateVertices": 0,
+    "components": 30,
+    "inconsistentNormals": 0,
+    "uvOutOfRange": 0,
+    "unweightedVertices": 0,
+    "rootInfluencedVertices": 0,
+    "meshes": [
+      {
+        "name": "SM_EVCalibration",
+        "vertices": 238,
+        "faces": 179,
+        "triangles": 356,
+        "ngons": 0,
+        "looseVertices": 0,
+        "looseEdges": 0,
+        "nonManifoldEdges": 0,
+        "degenerateFaces": 0,
+        "duplicateVertices": 0,
+        "components": 30,
+        "inconsistentNormals": 0,
+        "uvLayers": 1,
+        "hasUV": true,
+        "uvOutOfRange": 0,
+        "materialSlots": 1,
+        "materials": [
+          "M_EVCalibration"
+        ],
+        "transformsApplied": true,
+        "boundsMin": [
+          -2.0,
+          -1.0,
+          0.0
+        ],
+        "boundsMax": [
+          2.0,
+          1.0,
+          3.0
+        ]
+      }
+    ],
+    "materialSlots": 1,
+    "materialSlotsMin": 1,
+    "uvLayers": 1,
+    "hasUV": true,
+    "transformsApplied": true,
+    "maxInfluences": 0,
+    "boundsMin": [
+      -2.0,
+      -1.0,
+      0.0
+    ],
+    "boundsMax": [
+      2.0,
+      1.0,
+      3.0
+    ],
+    "dimensions": [
+      4.0,
+      2.0,
+      3.0
+    ],
+    "dimensionsRoblox": [
+      4.0,
+      3.0,
+      2.0
+    ],
+    "textures": [
+      {
+        "name": "T_EVCalibration_Albedo",
+        "size": [
+          128,
+          128
+        ]
+      }
+    ],
+    "bones": [],
+    "armatureTransformApplied": true,
+    "actions": {},
+    "attachments": {
+      "RootAttachment": [
+        0.0,
+        1.5,
+        0.0
+      ],
+      "HeadAttachment": [
+        1.5,
+        3.0,
+        0.0
+      ]
+    }
+  },
+  "deformation": [],
+  "attachmentFollow": [],
+  "exports": [
+    {
+      "path": "EVCalibration.fbx",
+      "bytes": 24172,
+      "format": "fbx",
+      "contents": "mesh",
+      "clip": null
+    },
+    {
+      "path": "EVCalibration.glb",
+      "bytes": 27472,
+      "format": "glb",
+      "contents": "mesh",
+      "clip": null
+    }
+  ],
+  "blend": {
+    "file": "DEV-CAL-001.blend",
+    "bytes": 94480
+  },
+  "texture": {
+    "file": "T_EVCalibration_Albedo.png",
+    "bytes": 1150
+  },
+  "renders": [
+    "previews/EVCalibration_front.png",
+    "previews/EVCalibration_right.png",
+    "previews/EVCalibration_rear.png",
+    "previews/EVCalibration_threeq.png",
+    "previews/EVCalibration_top.png",
+    "previews/EVCalibration_sheet.png",
+    "previews/EVCalibration_scale.png",
+    "previews/EVCalibration_turntable.png"
+  ],
+  "render": {
+    "engine": "BLENDER_EEVEE",
+    "size": 512,
+    "samples": 16
+  },
+  "reimport": [
+    {
+      "file": "EVCalibration.fbx",
+      "meshes": 1,
+      "triangles": 356,
+      "bones": 0,
+      "actions": [],
+      "images": [
+        "T_EVCalibration_Albedo"
+      ],
+      "boundsMin": [
+        -2.0,
+        -1.0,
+        -0.0
+      ],
+      "boundsMax": [
+        2.0,
+        1.0,
+        3.0
+      ],
+      "dimensions": [
+        4.0,
+        2.0,
+        3.0
+      ]
+    },
+    {
+      "file": "EVCalibration.glb",
+      "meshes": 1,
+      "triangles": 356,
+      "bones": 0,
+      "actions": [],
+      "images": [
+        "T_EVCalibration_Albedo"
+      ],
+      "boundsMin": [
+        -2.0,
+        -1.0,
+        0.0
+      ],
+      "boundsMax": [
+        2.0,
+        1.0,
+        3.0
+      ],
+      "dimensions": [
+        4.0,
+        2.0,
+        3.0
+      ]
+    }
+  ],
+  "timings": {
+    "generateSeconds": 0.044,
+    "inspectSeconds": 0.001,
+    "exportSeconds": 0.024,
+    "saveSeconds": 0.003,
+    "renderSeconds": 2.171,
+    "reimportSeconds": 0.055,
+    "wallSeconds": 2.98
+  },
+  "notes": [
+    "authored in Roblox space; see module docstring for the known geometry"
+  ],
+  "files": {
+    "assets/blender/source/DEV-CAL-001.blend": {
+      "sha256": "c211a09443bb8c6d1eaf28fa78e593883f0a38bca24916e48eaae1c509954842",
+      "bytes": 94480
+    },
+    "assets/blender/exports/DEV-CAL-001/EVCalibration.fbx": {
+      "sha256": "36c496f40bb3ce0d465cc2ceb65f0cc153c81e152dc7b274c9ffbd91ca9b2ed8",
+      "bytes": 24172
+    },
+    "assets/blender/exports/DEV-CAL-001/EVCalibration.glb": {
+      "sha256": "52a2b76c80d5a4bae639dd3d3d2c0f39e2299aa885d996b62b0d67989b02278b",
+      "bytes": 27472
+    },
+    "assets/blender/textures/T_EVCalibration_Albedo.png": {
+      "sha256": "07604242765dd21142324e6ea6a227885bb9ce0705960a23e2ff113f500ae310",
+      "bytes": 1150
+    },
+    "assets/blender/previews/DEV-CAL-001/EVCalibration_front.png": {
+      "sha256": "ef12caa0b68aeb611819cdce08a80d652dc98d8ba9086f24a6b5c0d59167e09e",
+      "bytes": 120741
+    },
+    "assets/blender/previews/DEV-CAL-001/EVCalibration_rear.png": {
+      "sha256": "df790caee339f90373f0e0f888aef6bf2edde9e5f09ea37e2c589d4ad8202860",
+      "bytes": 115179
+    },
+    "assets/blender/previews/DEV-CAL-001/EVCalibration_right.png": {
+      "sha256": "4f6d0dd644f81be4bceb49972f9aa711139164e2a6798d798b94d3200c420d23",
+      "bytes": 133399
+    },
+    "assets/blender/previews/DEV-CAL-001/EVCalibration_scale.png": {
+      "sha256": "809bb1414d81a174a84e280feeae59aa65d197828b91c6b4c6ca2001b1c8262a",
+      "bytes": 80122
+    },
+    "assets/blender/previews/DEV-CAL-001/EVCalibration_sheet.png": {
+      "sha256": "e165091bebf78d86e0af86cb059989d59a3797788c0062c59a58a4167d6a7244",
+      "bytes": 311872
+    },
+    "assets/blender/previews/DEV-CAL-001/EVCalibration_threeq.png": {
+      "sha256": "02a102d26b06581642b728f3ebb609e959721f7c2081c15befdbfadae31067b2",
+      "bytes": 124713
+    },
+    "assets/blender/previews/DEV-CAL-001/EVCalibration_top.png": {
+      "sha256": "67c75c95ec43e4d5ba1176fedcd20e9b7759e587e40c4eeb0792df37ba94e8c2",
+      "bytes": 78196
+    },
+    "assets/blender/previews/DEV-CAL-001/EVCalibration_turntable.png": {
+      "sha256": "35f176c4f64b167e4b42e2e6066df0ce414855ef2480f48e1b4c408808d9a84d",
+      "bytes": 153241
+    }
+  },
+  "validation": {
+    "errors": 0,
+    "warnings": 0,
+    "status": "pass"
+  },
+  "builtAt": "2026-12-15T16:16:55"
+}

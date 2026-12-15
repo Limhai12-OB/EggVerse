@@ -32,3 +32,9 @@ open-cloud-*.key
 # Python caches (design/tools generators)
 __pycache__/
 *.pyc
+
+# Blender asset pipeline (assets/blender): staging, local reports, Blender backups
+/assets/blender/.staging/
+/assets/blender/reports/*.local.json
+*.blend1
+*.blend2

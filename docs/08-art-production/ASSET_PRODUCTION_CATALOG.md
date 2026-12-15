@@ -23,13 +23,13 @@ This is the list of 3D and 2D assets needed to replace the procedural slice plac
 
 | Spec | Value |
 |---|---|
-| Units | 1 Blender unit = 1 stud (export scale 1.0; verify in the 3D Importer preview) |
-| Facing | Front faces −Z in Roblox (Blender: model facing −Y, exported with the Roblox-compatible axis settings, then verified) |
+| Units | 1 Blender unit = 1 stud (scene unit system None, scale 1.0); verified by the DEV-CAL-001 round trip; 3D Importer check pending ([ROBLOX_ASSET_IMPORT](ROBLOX_ASSET_IMPORT.md)) |
+| Facing | Front faces −Z in Roblox (Blender: model facing −Y; FBX Forward Z / Up Y). Mapping `roblox = (−x, z, y)` ([ASSET_PIPELINE_BLENDER §4](ASSET_PIPELINE_BLENDER.md#4-coordinate-system-and-units-verified)) |
 | Pivot | Feet-centre / base-centre at the origin, which becomes `Root` (creatures) or the model pivot (props) |
-| Materials | Matte flat or gradient colour. Prefer vertex colour or one palette texture (256–512²); SurfaceAppearance only where noted; no metalness on organics |
+| Materials | One material + one palette atlas per asset (Roblox: one material per mesh; [MATERIAL_TEXTURE_GUIDE](MATERIAL_TEXTURE_GUIDE.md)); SurfaceAppearance only where noted; no metalness on organics |
 | Textures | ≤ 512² for creatures and eggs, ≤ 1024² for large props; PNG; names `T_<ID>_<slot>` |
 | Collision | Followers, eggs and VFX: no collision (the client forces it). Props: `CollisionFidelity = Box` or `Hull`; walkable surfaces `PreciseConvexDecomposition` only if needed |
-| Export | FBX (or glTF) per asset; file `<ID>.fbx`; one model root; apply transforms; no cameras or lights |
+| Export | `evtool.py build <ID>` → `assets/blender/exports/<ID>/<Model>.fbx` + `.glb` (+ one FBX per animation clip); transforms applied; no cameras/lights; validated ([ASSET_VALIDATION](ASSET_VALIDATION.md)) |
 | Upload | By the experience owner only (never by an agent); asset ids go into `AssetManifest` |
 
 ## 3. Catalog
@@ -38,7 +38,7 @@ This is the list of 3D and 2D assets needed to replace the procedural slice plac
 
 | ID | Asset | Pri | Scale (height) | Tris | Materials / textures | Rig / animation | Attachments | Status |
 |---|---|---|---|---|---|---|---|---|
-| CRT-001_S1 | Sproutling (Baby) | P0 | 2.4 studs | ≤ 2,000 | Body gradient 512², leaf cards 256², 2×2 eye atlas | Small biped/floater archetype; Idle, Walk, Ability, Celebrate (manifest slots) + Sleepy | Root, Head, Overhead, Back, Mouth, Trail0/1 | Concept ✓ · model ✗ |
+| CRT-001_S1 | Sproutling (Baby) | P0 | 2.4 studs | ≤ 2,000 | Body gradient 512², leaf cards 256², 2×2 eye atlas | Small biped/floater archetype; Idle, Walk, Ability, Celebrate (manifest slots) + Sleepy | Root, Head, Overhead, Back, Mouth, Trail0/1 | Concept ✓ · **pipeline prototype ✓** (848 tris, 10 bones, Idle+Walk; not final art) · import ✗ |
 | CRT-002_S1 | Emberpup (Baby) | P0 | 2.4 studs | ≤ 2,000 | Fur gradient 512²; Neon coal core < 5 % | Quadruped-small; same clips | same | Concept ✓ · model ✗ |
 | CRT-003_S1 | Puddlet (Baby) | P0 | 2.4 studs | ≤ 1,600 | Outer shell (Transparency ≤ 0.15) + opaque core; painted highlight | Floater/hopper; same clips | same | Concept ✓ · model ✗ |
 | CRT-00x_S2/S3 | Starter Juvenile / Adult | P2 | × 1.25 / × 1.5 | ≤ 2,000 each | as above | Shared archetype skeleton | same | Direction only (catalog text) |
@@ -47,7 +47,7 @@ This is the list of 3D and 2D assets needed to replace the procedural slice plac
 
 | ID | Asset | Pri | Scale | Tris | Materials | Notes |
 |---|---|---|---|---|---|---|
-| EGG-MEADOW | Meadow Egg | P0 | 2.2 studs | ≤ 400 + sprout ≤ 120 | 256² painted shell; sprout separate for sway | Crack-state textures ×2 (or decals) for hatching |
+| EGG-MEADOW | Meadow Egg | P0 | 2.2 studs | ≤ 400 + sprout ≤ 120 | 256² painted shell; sprout separate for sway | Crack-state textures ×2 (or decals) for hatching. **Pipeline prototype ✓** (shell 384 + sprout 102 tris, 128² atlas; not final art) · import ✗ |
 | EGG-BROOK, -BURROW, -GLIMMER, -GUARDIAN | Other eggs | P2 | 2.2 studs | ≤ 400 | Same mesh, different textures | Glimmer pulse ≤ 1 Hz |
 
 ### 3.3 Cosmetics

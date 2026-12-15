@@ -77,6 +77,10 @@ The slice plays **Roblox built-in engine sounds** only (`rbxasset://sounds/…`,
 
 `Client.spec` checks the manifest: every slice species/egg/cosmetic has an entry, keys are unique, unknown ids fall back to the placeholder.
 
+### 8.1 Blender production pipeline (Prompt 06)
+
+Source assets are generated, validated and exported by the headless pipeline in `assets/blender/`; see [ASSET_PIPELINE_BLENDER](../08-art-production/ASSET_PIPELINE_BLENDER.md). At runtime `src/client/Art/AssetResolver.luau` resolves Imported → procedural → placeholder for creatures **and eggs**. Manifest entries link to their Blender source with `pipelineId`, and `AssetManifest.ATTACHMENT_OFFSETS` is the single source of the Aura/Overhead/Mouth positions. All entries remain `Procedural` until the owner imports models.
+
 ## 9. Open questions
 
 - None new (art style questions remain in Phase 1 ART_DIRECTION).

@@ -1,0 +1,37 @@
+{
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "status": "pass"
+  },
+  "assets": [
+    {
+      "id": "CRT-001_S1",
+      "modelName": "Sproutling",
+      "category": "creature-small",
+      "production": "prototype",
+      "errors": 0,
+      "warnings": 0,
+      "status": "pass"
+    },
+    {
+      "id": "DEV-CAL-001",
+      "modelName": "EVCalibration",
+      "category": "calibration",
+      "production": "prototype",
+      "errors": 0,
+      "warnings": 0,
+      "status": "pass"
+    },
+    {
+      "id": "EGG-MEADOW",
+      "modelName": "MeadowEgg",
+      "category": "egg",
+      "production": "prototype",
+      "errors": 0,
+      "warnings": 0,
+      "status": "pass"
+    }
+  ],
+  "findings": []
+}

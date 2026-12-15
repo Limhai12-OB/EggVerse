@@ -11,6 +11,11 @@
 	Model pivot: shell centre at the origin, bottom at y ≈ -1.05. Anchored, non-colliding parts.
 ]]
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local AssetManifest = require(ReplicatedStorage.Shared.Content.AssetManifest)
+local AssetResolver = require(script.Parent.AssetResolver)
+
 local EggModels = {}
 
 local function part(
@@ -39,8 +44,32 @@ end
 
 local BALL = Enum.PartType.Ball
 
--- Returns a Model whose PrimaryPart "Shell" is centred at the origin.
+-- Imported egg (Root at the base centre, as exported by the Blender pipeline), re-pivoted so it
+-- behaves exactly like the procedural egg: the model pivot is the shell centre, at the origin.
+local function importedEgg(eggTypeId: string): Model?
+	local asset = AssetManifest.eggs[eggTypeId]
+	if asset == nil then
+		return nil
+	end
+	local model = AssetResolver.instantiate(asset, nil)
+	if model == nil then
+		return nil
+	end
+	local root = model.PrimaryPart :: BasePart
+	root.PivotOffset = CFrame.new(0, asset.heightStuds / 2, 0)
+	model:PivotTo(CFrame.identity)
+	model.Name = "Egg_" .. eggTypeId
+	model:SetAttribute("EggTypeId", eggTypeId)
+	return model
+end
+
+-- Returns a Model whose pivot (PrimaryPart "Shell", or "Root" for an imported egg) is the shell
+-- centre at the origin.
 function EggModels.build(eggTypeId: string): Model
+	local imported = importedEgg(eggTypeId)
+	if imported then
+		return imported
+	end
 	local model = Instance.new("Model")
 	model.Name = "Egg_" .. eggTypeId
 	model:SetAttribute("EggTypeId", eggTypeId)

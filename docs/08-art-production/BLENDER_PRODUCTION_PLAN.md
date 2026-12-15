@@ -3,19 +3,18 @@
 | Field | Value |
 |---|---|
 | Document ID | EV-ART-006 |
-| Version | 0.1.0 |
-| Status | Draft — **Not started. Requires owner approval before any Blender work.** |
+| Version | 0.2.0 |
+| Status | Pipeline ready (Prompt 06); production milestones B-1… still need owner approval |
 | Last updated | 2026-12-15 |
 
 ## 1. Purpose and status
 
 This document plans how the assets in the [ASSET_PRODUCTION_CATALOG](ASSET_PRODUCTION_CATALOG.md) get made in Blender and brought into Roblox through the existing manifest swap ([ASSET_PIPELINE §8](../06-architecture/ASSET_PIPELINE.md#8-asset-manifest-and-blender-readiness-prompt-04-d-048)).
 
-**Prompt 05 stops here:**
-- no Blender install;
-- no models, rigs or animations;
-- no uploads;
-- no Studio world changes.
+**Prompt 06 (2026-12-15)** built the tooling and three proof-of-concept assets. No final art was produced and nothing was uploaded:
+- headless Blender pipeline `assets/blender/` ([ASSET_PIPELINE_BLENDER](ASSET_PIPELINE_BLENDER.md), [BLENDER_AGENT_WORKFLOW](BLENDER_AGENT_WORKFLOW.md));
+- DEV-CAL-001 calibration block, EGG-MEADOW test egg, CRT-001_S1 simplified Sproutling (rig + Idle/Walk);
+- validation, CI checks and runtime `AssetResolver`.
 
 ## 2. Readiness (what is in place)
 
@@ -25,7 +24,8 @@ This document plans how the assets in the [ASSET_PRODUCTION_CATALOG](ASSET_PRODU
 | Specifications | ✓ Scale, triangle budget, textures, pivot, collision, attachments, export (catalog) |
 | Engine side | ✓ `AssetManifest` with `Procedural` → `Imported` switch, fallback and manifest tests (Prompt 04, D-048) |
 | Owner decisions blocking production | ✗ D-051 … D-061 (style, attachment names, Knot colour) |
-| Tooling | ✗ Blender not installed by the agent (owner choice); version proposal is Blender 4.x LTS |
+| Tooling | ✓ Blender 5.3.0 (arm64) found at the standard location; `evtool.py` pipeline, validator and tests (Prompt 06) |
+| Coordinate calibration | ◐ Verified in Blender (round trip) and in Studio via EditableMesh (no upload); **3D Importer behaviour pending owner import** ([ROBLOX_ASSET_IMPORT §4](ROBLOX_ASSET_IMPORT.md#4-calibration-procedure-owner)) |
 | Upload rights | ✗ Assets must be uploaded by the experience owner |
 
 ## 3. Proposed milestones (after approval)
@@ -40,20 +40,10 @@ This document plans how the assets in the [ASSET_PRODUCTION_CATALOG](ASSET_PRODU
 
 ## 4. Blender conventions
 
-- **Scene units:** Metric, unit scale 1.0, 1 BU = 1 stud. Keep a 5-BU avatar reference mesh (`REF_Avatar`) in every file, excluded from export.
-- **Files:** `art/blender/<ID>.blend` (source, using Git LFS or kept outside Git; decide in B-1); exports go to `assets/models/<ID>.fbx`.
-- **Collections:**
-  - `EXPORT` (mesh + armature only);
-  - `REF` (references, concept image planes);
-  - `WIP`.
-- **Naming:**
-  - meshes `SM_<ID>_<part>`;
-  - armature `RIG_<archetype>`;
-  - actions `<ID>_<Clip>` (Idle, Walk, Ability, Celebrate, Sleepy);
-  - attachment empties named exactly as the attachment list in CREATURE_ART_GUIDE §4 (converted to Attachments in Studio).
-- **Topology:** quads where possible; triangulate at export. Bevel silhouettes where they matter for readability. No hidden interior faces.
-- **Rig:** a shared skeleton per archetype. At most 20 bones for Baby creatures. Face expressions are texture swaps, not bones.
-- **Export check:** apply transforms; −Z forward in Roblox verified with the 3D Importer preview; up to 4 influences per vertex.
+Superseded by the Prompt 06 documents, which are enforced by the validator:
+- [ASSET_NAMING_CONVENTIONS](ASSET_NAMING_CONVENTIONS.md): names, collections EXPORT/REF/PREVIEW/TEST, `SM_`/`RIG_`/`M_`/`T_` prefixes;
+- [ASSET_PIPELINE_BLENDER §3–§5](ASSET_PIPELINE_BLENDER.md): files live in `assets/blender/` (not `art/blender/`), tracked without Git LFS (D-062). Units are system **None** with 1 BU = 1 stud, the model faces −Y, and the mapping is `roblox = (−x, z, y)`;
+- [RIGGING_ANIMATION_GUIDE](RIGGING_ANIMATION_GUIDE.md) and [MATERIAL_TEXTURE_GUIDE](MATERIAL_TEXTURE_GUIDE.md).
 
 ## 5. Risks
 

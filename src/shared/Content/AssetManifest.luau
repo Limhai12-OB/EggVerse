@@ -16,6 +16,10 @@
 	  until then source = "Procedural" and the code builder in src/client/Art is used).
 	- Animations are referenced by slot name; an empty table means "procedural bob/hop only".
 	- Missing imported model at runtime -> the procedural builder -> a neutral placeholder.
+	- `pipelineId` links an entry to its Blender source manifest
+	  (assets/blender/manifests/<pipelineId>.asset.json, docs/08-art-production/ASSET_PIPELINE_BLENDER.md);
+	  tests/specs/AssetPipeline.spec.luau keeps the two in sync. Flipping `source` to "Imported" is an
+	  owner decision made only after the model is imported into Studio (ROBLOX_ASSET_IMPORT.md).
 
 	Sounds: slots referenced by gameplay presentation. Values are placeholders using Roblox's built-in
 	engine sounds (rbxasset://) until original audio is commissioned and approved by the owner (D-047).
@@ -33,15 +37,25 @@ export type ModelAsset = {
 	heightStuds: number,
 	animations: { [string]: string }, -- slot -> rbxassetid (Idle, Walk, Ability, Celebrate)
 	textures: { [string]: string }, -- slot -> rbxassetid (optional; low-poly vertex colours preferred)
+	pipelineId: string?, -- Blender pipeline asset id (assets/blender/manifests/<id>.asset.json), if any
 }
 
 export type SoundAsset = { asset: string, volume: number, speed: number }
 
 local CREATURE_ATTACHMENTS = { "Aura", "Overhead", "Mouth" }
+-- Attachment offsets on Root (studs, model space: +Y up, front -Z) used by the procedural builder and
+-- for imported models that arrive without these attachments. Blender manifests use the same values
+-- (RootAttachment/OverheadAttachment/MouthAttachment, D-056 aliases).
+local ATTACHMENT_OFFSETS: { [string]: { number } } = {
+	Aura = { 0, 1.1, 0 },
+	Overhead = { 0, 3.0, 0 },
+	Mouth = { 0, 1.3, -1.1 },
+}
 local ANIMATION_SLOTS = { "Idle", "Walk", "Ability", "Celebrate" }
 
-local function creature(key: string, modelName: string, height: number): ModelAsset
+local function creature(key: string, modelName: string, height: number, pipelineId: string?): ModelAsset
 	return {
+		pipelineId = pipelineId,
 		assetKey = "creature." .. key,
 		source = "Procedural",
 		folder = "Creatures",
@@ -53,7 +67,7 @@ local function creature(key: string, modelName: string, height: number): ModelAs
 end
 
 local creatures: { [string]: ModelAsset } = {
-	["CRT-001"] = creature("sproutling", "Sproutling", 2.4),
+	["CRT-001"] = creature("sproutling", "Sproutling", 2.4, "CRT-001_S1"),
 	["CRT-002"] = creature("emberpup", "Emberpup", 2.4),
 	["CRT-003"] = creature("puddlet", "Puddlet", 2.4),
 }
@@ -65,6 +79,7 @@ local eggs: { [string]: ModelAsset } = {
 		folder = "Eggs",
 		modelName = "MeadowEgg",
 		heightStuds = 2.2,
+		pipelineId = "EGG-MEADOW",
 		animations = {},
 		textures = {},
 	},
@@ -108,6 +123,7 @@ end
 
 local AssetManifest = DeepFreeze({
 	CREATURE_ATTACHMENTS = CREATURE_ATTACHMENTS,
+	ATTACHMENT_OFFSETS = ATTACHMENT_OFFSETS,
 	ANIMATION_SLOTS = ANIMATION_SLOTS,
 	ROOT_PART_NAME = "Root",
 	ASSET_ROOT = "EggVerseAssets",
@@ -124,6 +140,7 @@ end
 
 return {
 	CREATURE_ATTACHMENTS = AssetManifest.CREATURE_ATTACHMENTS,
+	ATTACHMENT_OFFSETS = AssetManifest.ATTACHMENT_OFFSETS,
 	ANIMATION_SLOTS = AssetManifest.ANIMATION_SLOTS,
 	ROOT_PART_NAME = AssetManifest.ROOT_PART_NAME,
 	ASSET_ROOT = AssetManifest.ASSET_ROOT,

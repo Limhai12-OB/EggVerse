@@ -65,6 +65,9 @@ jobs:
       - name: Unit tests (Lune)
         run: scripts/check.sh test
 
+      - name: Asset pipeline (Python, no Blender)
+        run: scripts/check.sh assets
+
       - name: Build place (Rojo)
         run: scripts/check.sh build
 

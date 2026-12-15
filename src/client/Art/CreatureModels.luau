@@ -20,6 +20,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local AssetManifest = require(ReplicatedStorage.Shared.Content.AssetManifest)
+local AssetResolver = require(script.Parent.AssetResolver)
 
 local CreatureModels = {}
 
@@ -339,39 +340,13 @@ function CreatureModels.has(speciesId: string): boolean
 	return SPECIES[speciesId] ~= nil
 end
 
--- Prepares an imported model (AssetManifest source = "Imported") to the shared conventions: Root
--- pivot, attachments, non-physical parts. Returns nil when the asset is missing or malformed, so the
--- caller falls back to the procedural model (a missing upload never breaks gameplay).
+-- Imported model (AssetManifest source = "Imported") prepared by AssetResolver, or nil so the caller
+-- falls back to the procedural model (a missing upload never breaks gameplay).
 local function importedModel(speciesId: string): Model?
-	local asset = AssetManifest.creatureAsset(speciesId)
-	if asset.source ~= "Imported" then
-		return nil
+	local model = AssetResolver.instantiate(AssetManifest.creatureAsset(speciesId), AssetManifest.CREATURE_ATTACHMENTS)
+	if model then
+		model:SetAttribute("SpeciesId", speciesId)
 	end
-	local assets = ReplicatedStorage:FindFirstChild(AssetManifest.ASSET_ROOT)
-	local folder = if assets then assets:FindFirstChild(asset.folder) else nil
-	local template = if folder then folder:FindFirstChild(asset.modelName) else nil
-	if template == nil or not template:IsA("Model") then
-		return nil
-	end
-	local model = template:Clone()
-	local root = model:FindFirstChild(AssetManifest.ROOT_PART_NAME)
-	if root == nil or not root:IsA("BasePart") then
-		model:Destroy()
-		return nil
-	end
-	model.PrimaryPart = root
-	model:PivotTo(CFrame.identity)
-	for _, descendant in model:GetDescendants() do
-		if descendant:IsA("BasePart") then
-			descendant.Anchored = true
-			descendant.CanCollide = false
-			descendant.CanTouch = false
-			descendant.CanQuery = false
-			descendant.Massless = true
-		end
-	end
-	model:SetAttribute("SpeciesId", speciesId)
-	model:SetAttribute("AssetKey", asset.assetKey)
 	return model
 end
 
@@ -419,12 +394,11 @@ function CreatureModels.build(speciesId: string, scale: number?): Model
 		makePart(model, root, spec)
 	end
 
-	local offsets: { [string]: Vector3 } =
-		{ Aura = Vector3.new(0, 1.1, 0), Overhead = Vector3.new(0, 3.0, 0), Mouth = Vector3.new(0, 1.3, -1.1) }
 	for _, name in AssetManifest.CREATURE_ATTACHMENTS do
+		local offset = AssetManifest.ATTACHMENT_OFFSETS[name]
 		local attachment = Instance.new("Attachment")
 		attachment.Name = name
-		attachment.Position = offsets[name] or Vector3.zero
+		attachment.Position = if offset then Vector3.new(offset[1], offset[2], offset[3]) else Vector3.zero
 		attachment.Parent = root
 	end
 
