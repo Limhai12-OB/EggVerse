@@ -104,6 +104,15 @@ class ManifestTests(unittest.TestCase):
         for aid in ("DEV-CAL-001", "EGG-MEADOW", "CRT-001_S1"):  # recorded from owner imports (06.1/06.2)
             self.assertFalse({"roblox.id", "roblox.provenance"} & codes(MF.validate_manifest(load(aid))), aid)
 
+    def test_budget_exception_needs_owner_decision(self):
+        m = load("CRT-001_S1")
+        self.assertNotIn("budget.exception", codes(MF.validate_manifest(m)))  # D-069 Sproutling exception, recorded
+        m["budget"] = {"maxTriangles": 4000}
+        self.assertIn("budget.exception", codes(MF.validate_manifest(m)))
+        e = load("EGG-MEADOW")
+        e["budget"] = {"maxTriangles": 600}  # tighter than the default needs no decision
+        self.assertNotIn("budget.exception", codes(MF.validate_manifest(e)))
+
     def test_approval_needs_owner(self):
         m = load("EGG-MEADOW")
         m["status"]["production"] = "approved"
@@ -220,7 +229,21 @@ class FileTests(unittest.TestCase):
         self.assertEqual(cal["dimensions"], [4.0, 3.0, 2.0])  # glTF: X 4, Y(up) 3, Z 2 — 1 stud = 1 glTF unit
         spr = RP.glb_info(os.path.join(ROOT, "assets/blender/exports/CRT-001_S1/Sproutling.glb"))
         self.assertEqual(spr["skins"], 1)
-        self.assertEqual(spr["animations"], ["Sproutling_Idle", "Sproutling_Walk"])
+        self.assertEqual(spr["animations"], ["Sproutling_Ability", "Sproutling_Celebrate", "Sproutling_Hatch", "Sproutling_Idle", "Sproutling_Walk"])
+
+    def test_published_animation_sources_unchanged(self):
+        """The owner-uploaded Idle/Walk .rbxm sources must never drift (their ids are live in the game)."""
+        import hashlib
+
+        up = load("CRT-001_S1")["roblox"]["animationUpload"]
+        for clip, rel in up["sources"].items():
+            with open(os.path.join(ROOT, rel), "rb") as fh:
+                self.assertEqual(hashlib.sha256(fh.read()).hexdigest(), up["sha256"][clip], clip)
+
+    def test_prototype_revision_is_archived(self):
+        live = load("CRT-001_S1")["roblox"]["liveRevision"]
+        for name in ("Sproutling.fbx", "Sproutling.glb", "Sproutling_Idle.fbx", "Sproutling_Walk.fbx"):
+            self.assertTrue(os.path.isfile(os.path.join(ROOT, live["files"], name)), name)
 
     def test_stale_export_is_detected(self):
         tmp = tempfile.mkdtemp()

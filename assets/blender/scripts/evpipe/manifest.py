@@ -224,6 +224,15 @@ def validate_manifest(data: dict, root: str | None = None, check_files: bool = T
         budget = C.CATEGORY_BUDGETS.get(data["category"])
         if budget and max(w, h) > budget[1]:
             out.append(finding("error", "texture.budget", aid, f"{t.get('path')} {w}x{h} exceeds the {data['category']} budget {budget[1]}"))
+    # A per-asset budget above the category default is an owner decision, never a silent edit (D-069).
+    bud = data.get("budget")
+    cat_budget = C.CATEGORY_BUDGETS.get(data["category"])
+    if bud is not None:
+        if not isinstance(bud, dict):
+            out.append(finding("error", "budget.schema", aid, "budget must be an object"))
+        elif cat_budget and isinstance(bud.get("maxTriangles"), int) and bud["maxTriangles"] > cat_budget[0]:
+            if not (bud.get("decision") and bud.get("approvedBy") and bud.get("approvedOn")):
+                out.append(finding("error", "budget.exception", aid, f"budget.maxTriangles {bud['maxTriangles']} exceeds the {data['category']} default {cat_budget[0]}: record budget.decision, approvedBy and approvedOn"))
     meshes = data.get("meshes", [])
     if not isinstance(meshes, list) or not meshes or not all(isinstance(m, dict) and isinstance(m.get("name"), str) for m in meshes):
         out.append(finding("error", "schema.meshes", aid, "meshes must list at least one {name, maxTriangles?}"))

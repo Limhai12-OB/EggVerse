@@ -267,8 +267,13 @@ def promote(root: str, data: dict, stage: str, build: dict, summary: dict) -> No
     prev_dir = os.path.join(P["previews"], data["id"])
     staged_prev = os.path.join(stage, "previews")
     if os.path.isdir(staged_prev):
-        shutil.rmtree(prev_dir, ignore_errors=True)
-        shutil.copytree(staged_prev, prev_dir)
+        # Replace only the build's own top-level previews; sub-folders (concepts/, prototype/,
+        # production review renders) are owned by other scripts and must survive a rebuild.
+        os.makedirs(prev_dir, exist_ok=True)
+        for old in glob.glob(os.path.join(prev_dir, "*.png")):
+            os.remove(old)
+        for name in os.listdir(staged_prev):
+            shutil.copy2(os.path.join(staged_prev, name), os.path.join(prev_dir, name))
     files = {}
     for _, dest_rel in moves:
         p = os.path.join(root, dest_rel)

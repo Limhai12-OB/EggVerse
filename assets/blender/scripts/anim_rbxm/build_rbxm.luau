@@ -4,6 +4,8 @@
 		lune run assets/blender/scripts/anim_rbxm/build_rbxm.luau <clips.json> <out_dir>
 	Pose tree: a top "SM_<mesh>" pose (the MeshPart that owns the bones) -> bone hierarchy.
 	Pose.CFrame = rest⁻¹ · animated (local bone space), linear easing, 30 fps keyframes.
+	Optional data.meta[clip] = { loop, priority, markers = { Name = frame (1-based) } } for one-shot
+	clips; without it a clip loops at Core priority (how the published Idle/Walk were built).
 ]]
 local fs = require("@lune/fs")
 local process = require("@lune/process")
@@ -22,8 +24,9 @@ end
 for name, clip in data.anims do
 	local ks = Instance.new("KeyframeSequence")
 	ks.Name = name
-	ks.Loop = true
-	ks.Priority = Enum.AnimationPriority.Core
+	local meta = (data.meta or {})[name] or {}
+	ks.Loop = if meta.loop == nil then true else meta.loop
+	ks.Priority = if meta.priority then (Enum.AnimationPriority :: any)[meta.priority] else Enum.AnimationPriority.Core
 	for f = 0, clip.frames - 1 do
 		local kf = Instance.new("Keyframe")
 		kf.Name = "Keyframe"
@@ -43,6 +46,13 @@ for name, clip in data.anims do
 			p.EasingDirection = Enum.PoseEasingDirection.In
 			p.Parent = if b.parent == "" then top else poses[b.parent]
 			poses[b.name] = p
+		end
+		for markerName, frame in meta.markers or {} do
+			if frame - 1 == f then
+				local marker = Instance.new("KeyframeMarker")
+				marker.Name = markerName
+				marker.Parent = kf
+			end
 		end
 		kf.Parent = ks
 	end

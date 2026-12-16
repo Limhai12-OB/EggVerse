@@ -5,16 +5,16 @@
   "pythonVersion": "3.13.13",
   "quick": false,
   "stats": {
-    "vertices": 452,
-    "faces": 532,
-    "triangles": 848,
+    "vertices": 1704,
+    "faces": 1816,
+    "triangles": 3368,
     "ngons": 0,
     "looseVertices": 0,
     "looseEdges": 0,
     "nonManifoldEdges": 0,
     "degenerateFaces": 0,
     "duplicateVertices": 0,
-    "components": 14,
+    "components": 10,
     "inconsistentNormals": 0,
     "uvOutOfRange": 0,
     "unweightedVertices": 0,
@@ -22,16 +22,16 @@
     "meshes": [
       {
         "name": "SM_Sproutling",
-        "vertices": 452,
-        "faces": 532,
-        "triangles": 848,
+        "vertices": 1704,
+        "faces": 1816,
+        "triangles": 3368,
         "ngons": 0,
         "looseVertices": 0,
         "looseEdges": 0,
         "nonManifoldEdges": 0,
         "degenerateFaces": 0,
         "duplicateVertices": 0,
-        "components": 14,
+        "components": 10,
         "inconsistentNormals": 0,
         "uvLayers": 1,
         "hasUV": true,
@@ -42,14 +42,14 @@
         ],
         "transformsApplied": true,
         "boundsMin": [
-          -0.659,
-          -0.615,
+          -0.84,
+          -0.74,
           0.0
         ],
         "boundsMax": [
-          0.659,
-          0.9632,
-          2.3599
+          0.84,
+          0.9043,
+          2.4526
         ],
         "maxInfluences": 2,
         "unweightedVertices": 0,
@@ -63,31 +63,31 @@
     "transformsApplied": true,
     "maxInfluences": 2,
     "boundsMin": [
-      -0.659,
-      -0.615,
+      -0.84,
+      -0.74,
       0.0
     ],
     "boundsMax": [
-      0.659,
-      0.9632,
-      2.3599
+      0.84,
+      0.9043,
+      2.4526
     ],
     "dimensions": [
-      1.318,
-      1.5782,
-      2.3599
+      1.68,
+      1.6443,
+      2.4526
     ],
     "dimensionsRoblox": [
-      1.318,
-      2.3599,
-      1.5782
+      1.68,
+      2.4526,
+      1.6443
     ],
     "textures": [
       {
         "name": "T_Sproutling_Albedo",
         "size": [
-          128,
-          128
+          512,
+          512
         ]
       }
     ],
@@ -105,6 +105,30 @@
     ],
     "armatureTransformApplied": true,
     "actions": {
+      "Ability": {
+        "action": "Sproutling_Ability",
+        "frameStart": 1,
+        "frameEnd": 25,
+        "frames": 25,
+        "loopsCleanly": true,
+        "curves": 60
+      },
+      "Celebrate": {
+        "action": "Sproutling_Celebrate",
+        "frameStart": 1,
+        "frameEnd": 19,
+        "frames": 19,
+        "loopsCleanly": true,
+        "curves": 60
+      },
+      "Hatch": {
+        "action": "Sproutling_Hatch",
+        "frameStart": 1,
+        "frameEnd": 49,
+        "frames": 49,
+        "loopsCleanly": false,
+        "curves": 60
+      },
       "Idle": {
         "action": "Sproutling_Idle",
         "frameStart": 1,
@@ -172,7 +196,7 @@
         },
         {
           "frame": 16,
-          "maxDisplacement": 0.1672,
+          "maxDisplacement": 0.176,
           "minZ": 0.0,
           "nan": false
         },
@@ -184,7 +208,7 @@
         },
         {
           "frame": 46,
-          "maxDisplacement": 0.1655,
+          "maxDisplacement": 0.1817,
           "minZ": 0.0,
           "nan": false
         },
@@ -201,31 +225,136 @@
       "samples": [
         {
           "frame": 1,
-          "maxDisplacement": 0.255,
+          "maxDisplacement": 0.2787,
           "minZ": 0.0,
           "nan": false
         },
         {
           "frame": 8,
-          "maxDisplacement": 0.1636,
+          "maxDisplacement": 0.1933,
           "minZ": 0.0,
           "nan": false
         },
         {
           "frame": 16,
-          "maxDisplacement": 0.255,
+          "maxDisplacement": 0.2807,
           "minZ": 0.0,
           "nan": false
         },
         {
           "frame": 23,
-          "maxDisplacement": 0.1636,
+          "maxDisplacement": 0.1933,
           "minZ": 0.0,
           "nan": false
         },
         {
           "frame": 31,
-          "maxDisplacement": 0.255,
+          "maxDisplacement": 0.2787,
+          "minZ": 0.0,
+          "nan": false
+        }
+      ]
+    },
+    {
+      "action": "Sproutling_Hatch",
+      "samples": [
+        {
+          "frame": 1,
+          "maxDisplacement": 0.7956,
+          "minZ": 0.0,
+          "nan": false
+        },
+        {
+          "frame": 13,
+          "maxDisplacement": 0.9398,
+          "minZ": 0.0,
+          "nan": false
+        },
+        {
+          "frame": 25,
+          "maxDisplacement": 0.3438,
+          "minZ": 0.0,
+          "nan": false
+        },
+        {
+          "frame": 37,
+          "maxDisplacement": 0.0683,
+          "minZ": 0.0,
+          "nan": false
+        },
+        {
+          "frame": 49,
+          "maxDisplacement": 0.0,
+          "minZ": 0.0,
+          "nan": false
+        }
+      ]
+    },
+    {
+      "action": "Sproutling_Ability",
+      "samples": [
+        {
+          "frame": 1,
+          "maxDisplacement": 0.0,
+          "minZ": 0.0,
+          "nan": false
+        },
+        {
+          "frame": 7,
+          "maxDisplacement": 0.7879,
+          "minZ": 0.0,
+          "nan": false
+        },
+        {
+          "frame": 13,
+          "maxDisplacement": 0.919,
+          "minZ": 0.0,
+          "nan": false
+        },
+        {
+          "frame": 19,
+          "maxDisplacement": 0.0806,
+          "minZ": 0.0,
+          "nan": false
+        },
+        {
+          "frame": 25,
+          "maxDisplacement": 0.0,
+          "minZ": 0.0,
+          "nan": false
+        }
+      ]
+    },
+    {
+      "action": "Sproutling_Celebrate",
+      "samples": [
+        {
+          "frame": 1,
+          "maxDisplacement": 0.0,
+          "minZ": 0.0,
+          "nan": false
+        },
+        {
+          "frame": 5,
+          "maxDisplacement": 0.2037,
+          "minZ": 0.0208,
+          "nan": false
+        },
+        {
+          "frame": 10,
+          "maxDisplacement": 0.5865,
+          "minZ": 0.1688,
+          "nan": false
+        },
+        {
+          "frame": 14,
+          "maxDisplacement": 0.4174,
+          "minZ": 0.0,
+          "nan": false
+        },
+        {
+          "frame": 19,
+          "maxDisplacement": 0.0,
           "minZ": 0.0,
           "nan": false
         }
@@ -296,37 +425,148 @@
             0.049,
             1.8132
           ]
+        },
+        {
+          "clip": "Hatch",
+          "frame": 1,
+          "offset": 0.1811,
+          "targetPos": [
+            0.0,
+            -0.3028,
+            1.6114
+          ]
+        },
+        {
+          "clip": "Hatch",
+          "frame": 25,
+          "offset": 0.1811,
+          "targetPos": [
+            0.0859,
+            0.1547,
+            1.731
+          ]
+        },
+        {
+          "clip": "Hatch",
+          "frame": 37,
+          "offset": 0.1811,
+          "targetPos": [
+            -0.0196,
+            -0.0039,
+            1.6997
+          ]
+        },
+        {
+          "clip": "Ability",
+          "frame": 1,
+          "offset": 0.1811,
+          "targetPos": [
+            0.0,
+            0.0,
+            1.7
+          ]
+        },
+        {
+          "clip": "Ability",
+          "frame": 13,
+          "offset": 0.1811,
+          "targetPos": [
+            0.0,
+            -0.2631,
+            1.7105
+          ]
+        },
+        {
+          "clip": "Ability",
+          "frame": 19,
+          "offset": 0.1811,
+          "targetPos": [
+            0.0,
+            0.0037,
+            1.7037
+          ]
+        },
+        {
+          "clip": "Celebrate",
+          "frame": 1,
+          "offset": 0.1811,
+          "targetPos": [
+            0.0,
+            0.0,
+            1.7
+          ]
+        },
+        {
+          "clip": "Celebrate",
+          "frame": 10,
+          "offset": 0.1811,
+          "targetPos": [
+            0.0,
+            0.1477,
+            1.9012
+          ]
+        },
+        {
+          "clip": "Celebrate",
+          "frame": 15,
+          "offset": 0.1811,
+          "targetPos": [
+            0.0484,
+            -0.0509,
+            1.6992
+          ]
         }
       ],
       "offsetDrift": 0.0,
-      "targetTravel": 0.1152
+      "targetTravel": 0.2898
     }
   ],
   "exports": [
     {
       "path": "Sproutling.fbx",
-      "bytes": 57660,
+      "bytes": 166028,
       "format": "fbx",
       "contents": "rig",
       "clip": null
     },
     {
       "path": "Sproutling_Idle.fbx",
-      "bytes": 155500,
+      "bytes": 263868,
       "format": "fbx",
       "contents": "animation",
       "clip": "Idle"
     },
     {
       "path": "Sproutling_Walk.fbx",
-      "bytes": 143548,
+      "bytes": 251916,
       "format": "fbx",
       "contents": "animation",
       "clip": "Walk"
     },
     {
+      "path": "Sproutling_Hatch.fbx",
+      "bytes": 258284,
+      "format": "fbx",
+      "contents": "animation",
+      "clip": "Hatch"
+    },
+    {
+      "path": "Sproutling_Ability.fbx",
+      "bytes": 245804,
+      "format": "fbx",
+      "contents": "animation",
+      "clip": "Ability"
+    },
+    {
+      "path": "Sproutling_Celebrate.fbx",
+      "bytes": 239772,
+      "format": "fbx",
+      "contents": "animation",
+      "clip": "Celebrate"
+    },
+    {
       "path": "Sproutling.glb",
-      "bytes": 122512,
+      "bytes": 233620,
       "format": "glb",
       "contents": "rig",
       "clip": null
@@ -334,11 +574,11 @@
   ],
   "blend": {
     "file": "CRT-001_S1.blend",
-    "bytes": 113719
+    "bytes": 232849
   },
   "texture": {
     "file": "T_Sproutling_Albedo.png",
-    "bytes": 1248
+    "bytes": 54237
   },
   "renders": [
     "previews/Sproutling_front.png",
@@ -360,32 +600,32 @@
     {
       "file": "Sproutling.fbx",
       "meshes": 1,
-      "triangles": 848,
+      "triangles": 3368,
       "bones": 10,
       "actions": [],
       "images": [
         "T_Sproutling_Albedo"
       ],
       "boundsMin": [
-        -0.659,
-        -0.615,
+        -0.84,
+        -0.74,
         -0.0
       ],
       "boundsMax": [
-        0.659,
-        0.9632,
-        2.3599
+        0.84,
+        0.9043,
+        2.4526
       ],
       "dimensions": [
-        1.318,
-        1.5782,
-        2.3599
+        1.68,
+        1.6443,
+        2.4526
       ]
     },
     {
       "file": "Sproutling_Idle.fbx",
       "meshes": 1,
-      "triangles": 848,
+      "triangles": 3368,
       "bones": 10,
       "actions": [
         "RIG_Sproutling|Scene"
@@ -394,25 +634,25 @@
         "T_Sproutling_Albedo"
       ],
       "boundsMin": [
-        -0.659,
-        -0.615,
+        -0.84,
+        -0.74,
         -0.0
       ],
       "boundsMax": [
-        0.659,
-        0.9632,
-        2.3599
+        0.84,
+        0.9043,
+        2.4526
       ],
       "dimensions": [
-        1.318,
-        1.5782,
-        2.3599
+        1.68,
+        1.6443,
+        2.4526
       ]
     },
     {
       "file": "Sproutling_Walk.fbx",
       "meshes": 1,
-      "triangles": 848,
+      "triangles": 3368,
       "bones": 10,
       "actions": [
         "RIG_Sproutling|Scene"
@@ -421,27 +661,111 @@
         "T_Sproutling_Albedo"
       ],
       "boundsMin": [
-        -0.659,
-        -0.615,
+        -0.84,
+        -0.74,
         -0.0
       ],
       "boundsMax": [
-        0.659,
-        0.9632,
-        2.3599
+        0.84,
+        0.9043,
+        2.4526
       ],
       "dimensions": [
-        1.318,
-        1.5782,
-        2.3599
+        1.68,
+        1.6443,
+        2.4526
+      ]
+    },
+    {
+      "file": "Sproutling_Hatch.fbx",
+      "meshes": 1,
+      "triangles": 3368,
+      "bones": 10,
+      "actions": [
+        "RIG_Sproutling|Scene"
+      ],
+      "images": [
+        "T_Sproutling_Albedo"
+      ],
+      "boundsMin": [
+        -0.84,
+        -0.74,
+        -0.0
+      ],
+      "boundsMax": [
+        0.84,
+        0.9043,
+        2.4526
+      ],
+      "dimensions": [
+        1.68,
+        1.6443,
+        2.4526
+      ]
+    },
+    {
+      "file": "Sproutling_Ability.fbx",
+      "meshes": 1,
+      "triangles": 3368,
+      "bones": 10,
+      "actions": [
+        "RIG_Sproutling|Scene"
+      ],
+      "images": [
+        "T_Sproutling_Albedo"
+      ],
+      "boundsMin": [
+        -0.84,
+        -0.74,
+        -0.0
+      ],
+      "boundsMax": [
+        0.84,
+        0.9043,
+        2.4526
+      ],
+      "dimensions": [
+        1.68,
+        1.6443,
+        2.4526
+      ]
+    },
+    {
+      "file": "Sproutling_Celebrate.fbx",
+      "meshes": 1,
+      "triangles": 3368,
+      "bones": 10,
+      "actions": [
+        "RIG_Sproutling|Scene"
+      ],
+      "images": [
+        "T_Sproutling_Albedo"
+      ],
+      "boundsMin": [
+        -0.84,
+        -0.74,
+        -0.0
+      ],
+      "boundsMax": [
+        0.84,
+        0.9043,
+        2.4526
+      ],
+      "dimensions": [
+        1.68,
+        1.6443,
+        2.4526
       ]
     },
     {
       "file": "Sproutling.glb",
       "meshes": 1,
-      "triangles": 848,
+      "triangles": 3368,
       "bones": 10,
       "actions": [
+        "Sproutling_Ability",
+        "Sproutling_Celebrate",
+        "Sproutling_Hatch",
         "Sproutling_Idle",
         "Sproutling_Walk"
       ],
@@ -449,92 +773,106 @@
         "T_Sproutling_Albedo"
       ],
       "boundsMin": [
-        -0.659,
-        -0.615,
-        -0.0
+        -0.84,
+        -0.74,
+        0.0
       ],
       "boundsMax": [
-        0.659,
-        0.9632,
-        2.3599
+        0.84,
+        0.9043,
+        2.4526
       ],
       "dimensions": [
-        1.318,
-        1.5782,
-        2.3599
+        1.68,
+        1.6443,
+        2.4526
       ]
     }
   ],
   "timings": {
-    "generateSeconds": 0.109,
-    "inspectSeconds": 0.016,
-    "exportSeconds": 0.143,
-    "saveSeconds": 0.004,
-    "renderSeconds": 3.436,
-    "reimportSeconds": 0.132,
-    "wallSeconds": 7.02
+    "generateSeconds": 1.444,
+    "inspectSeconds": 0.042,
+    "exportSeconds": 0.209,
+    "saveSeconds": 0.005,
+    "renderSeconds": 4.337,
+    "reimportSeconds": 0.234,
+    "wallSeconds": 6.84
   },
-  "notes": [],
+  "notes": [
+    "production revision: 1704 vertices, 10 closed parts, atlas 512x512 painted at 2x"
+  ],
   "files": {
     "assets/blender/source/CRT-001_S1.blend": {
-      "sha256": "ad78bd8fe38659a70d655f049836aeb7f91cf984ecfe7cb1e8e78a00c09d3283",
-      "bytes": 113719
+      "sha256": "4b097af061119abcbb9643ebb6f423d680fcbfac8ac20cf4380bcdc240b1b8be",
+      "bytes": 232849
     },
     "assets/blender/exports/CRT-001_S1/Sproutling.fbx": {
-      "sha256": "57fe9c1328a262ad5ef9beb791aa22ce6a87fc6bbaa770b1b0dd49f3582a20fc",
-      "bytes": 57660
+      "sha256": "0da0b504a56a22954b10ebc173ff9599785ef89636a2bf5e54864a381039a411",
+      "bytes": 166028
     },
     "assets/blender/exports/CRT-001_S1/Sproutling_Idle.fbx": {
-      "sha256": "388a62eef75dc2bd3e2e05651cb0875204b7569e45ce06a5e22d7337cd4da53b",
-      "bytes": 155500
+      "sha256": "209515b471ac27b9a7de1227b039d0e6e3c53a5c3c5b386eb45a46168775621a",
+      "bytes": 263868
     },
     "assets/blender/exports/CRT-001_S1/Sproutling_Walk.fbx": {
-      "sha256": "1bbd33ddfc706fccf0f5ab708c82719b3d3251b282df578de60291d2bd55c19a",
-      "bytes": 143548
+      "sha256": "1df3dc96039ef61f1425e52859d92fcc5b3aee35b99088a05f4509d764cd974f",
+      "bytes": 251916
+    },
+    "assets/blender/exports/CRT-001_S1/Sproutling_Hatch.fbx": {
+      "sha256": "fe437b788c38fedbaee2f4f866172f4e6437bc105c3ce0cc030c7d06d4cd9133",
+      "bytes": 258284
+    },
+    "assets/blender/exports/CRT-001_S1/Sproutling_Ability.fbx": {
+      "sha256": "bb5b7bc73b949daef8a4bac235b5b38215593ee646e87dd8d187128ea000760b",
+      "bytes": 245804
+    },
+    "assets/blender/exports/CRT-001_S1/Sproutling_Celebrate.fbx": {
+      "sha256": "fe3476b06c6cc9fbb86663143912b29b6b65151a53cc89dd70c598d136e6ad3e",
+      "bytes": 239772
     },
     "assets/blender/exports/CRT-001_S1/Sproutling.glb": {
-      "sha256": "3ee771117b445f674294dc6239b69d9defa17549c887f3c55d89dbdb7c59178a",
-      "bytes": 122512
+      "sha256": "f4676ba767823bff2588b6c9d77d8e6ebde980e213cc1fa0d94764b9c7629427",
+      "bytes": 233620
     },
     "assets/blender/textures/T_Sproutling_Albedo.png": {
-      "sha256": "d6f58b84088d403ce5b3dfbe1abad533f024280f7868fbbb7a3d3ea6761034ac",
-      "bytes": 1248
+      "sha256": "776c7840fc13cddb4a4be1588ee494daefd9ed25ede463725a1f294dfb158d37",
+      "bytes": 54237
     },
     "assets/blender/previews/CRT-001_S1/Sproutling_front.png": {
-      "sha256": "861dc1bf860e5e9ea199fc33ce738d8483ac32edf54ff32a03c726746ffd6464",
-      "bytes": 146664
+      "sha256": "f7103e3360b3c5b2538675e35d30b965a3f5fdf4fea3331952308733fbda973b",
+      "bytes": 159516
     },
     "assets/blender/previews/CRT-001_S1/Sproutling_poses.png": {
-      "sha256": "7d363e7836c85f6c7edd93a960974e444ffbc74df5d8d4c8a2aefffa65e4daf2",
-      "bytes": 115250
+      "sha256": "f78b7395f18c108c246f492101521a76496f1baed1c344c2b1862ecf530095a7",
+      "bytes": 367477
     },
     "assets/blender/previews/CRT-001_S1/Sproutling_rear.png": {
-      "sha256": "d7d733acdd22d6330e61d935f5403b2ffcb05e317ff5e05c5ca599cd4e2b15f2",
-      "bytes": 143261
+      "sha256": "f7b51d331a7f4a2dbac53fa451fdce168ad3622c4f2a617ed07ddbf34273502a",
+      "bytes": 158371
     },
     "assets/blender/previews/CRT-001_S1/Sproutling_right.png": {
-      "sha256": "3be17bc0f4de517252bf04ecc1979fd25a5fa451ba1b37f60800b3d9a97c7719",
-      "bytes": 136955
+      "sha256": "fe02414a8c8dc75e98ebb1028518529c5af48bb9a69f86cd7c4a0583947d1e67",
+      "bytes": 146928
     },
     "assets/blender/previews/CRT-001_S1/Sproutling_scale.png": {
-      "sha256": "852d2237f1b37ab70edb46d058bd858c1d29059b33b0a178b112a76369de010a",
-      "bytes": 116280
+      "sha256": "1b02582b181db8c69a07422bfc2660f6384d4fd90a8b8b4576af75fe9646547e",
+      "bytes": 124458
     },
     "assets/blender/previews/CRT-001_S1/Sproutling_sheet.png": {
-      "sha256": "58211e174636a5758809ba7ebd9be1075df0aa72ab07fc0bf35953d2171853b3",
-      "bytes": 414642
+      "sha256": "d11ffe645105a04700568836bfbbcaf95cba89f03d88d39f9f88fa9c44bff866",
+      "bytes": 528591
     },
     "assets/blender/previews/CRT-001_S1/Sproutling_threeq.png": {
-      "sha256": "ebe48c7790e436d439f32c3069af6dd14fcbbffd5f757a783abef410343ee6b7",
-      "bytes": 121304
+      "sha256": "b9a3ab91c5375ac61bd39ed6e316abe16157cece38d62e65b9e78a02750f2c43",
+      "bytes": 134497
     },
     "assets/blender/previews/CRT-001_S1/Sproutling_top.png": {
-      "sha256": "de2678e750977d2962c9d7e717d17903172d66971a257811b09adf4916a771d3",
-      "bytes": 159926
+      "sha256": "5c98919d8b13721d250447771aad167f3f0eb2091f3f58302af5355b84540992",
+      "bytes": 199687
     },
     "assets/blender/previews/CRT-001_S1/Sproutling_turntable.png": {
-      "sha256": "59cc45dd48d784c7f04bf09c950234a8f322734989deba53f5af944bcbdb9448",
-      "bytes": 155950
+      "sha256": "b3e47f6766680ad4e6924dd010a3d844ce0e539fff75c4a21b53062ab747b9dd",
+      "bytes": 176805
     }
   },
   "validation": {
@@ -542,5 +880,5 @@
     "warnings": 0,
     "status": "pass"
   },
-  "builtAt": "2026-12-15T16:16:52"
+  "builtAt": "2026-12-16T16:19:01"
 }

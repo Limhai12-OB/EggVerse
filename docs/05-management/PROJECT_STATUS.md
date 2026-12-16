@@ -3,9 +3,9 @@
 | Field | Value |
 |---|---|
 | Document ID | EV-MGT-001 |
-| Version | 0.5.3 |
+| Version | 0.5.4 |
 | Status | Current |
-| Last updated | 2026-12-15 |
+| Last updated | 2026-12-16 |
 
 ## 1. Purpose
 
@@ -19,8 +19,8 @@ Project-level status across phases.
 
 | Item | Status |
 |---|---|
-| **Phase** | M0.7 — Blender pipeline + Roblox import acceptance (Prompts 06, 06.1, 06.2) |
-| **State** | ✅ Prompt 06.2 complete (§3.8): imported Meadow Egg and Sproutling plus the owner-published Idle/Walk animations run in the full gameplay loop and persist across save and reopen. ⏸ Stopped before Prompt 07; waiting for owner approval |
+| **Phase** | M0.8 — Professional 3D asset production: hero creature benchmark (Prompt 07.1) |
+| **State** | ⏸ Prompt 07.1 at the **final production visual review gate** (§3.9): Sproutling revision 0.2.0 (concept A, 3,368 tris, one 512² painted atlas, unchanged 10-bone rig, 5 clips) built, validated and rendered. Nothing uploaded; runtime still uses revision 0.1.0. Waiting for owner approval; Prompt 07.2 not started |
 | Phase 1 | ✅ Complete (design docs); corrections applied in Phase 2 (see §5.1) |
 | Gameplay code | ✅ Vertical slice: Coins, personal egg spawns, single hatch (3 starters), equip + follower, Grow/Burn/Soak on P-01, reward once, Leaf Swirl aura, HUD and guided goals. **Not implemented:** evolution, quests, essence, batch hatching, other zones, monetization |
 | Technical infrastructure | ✅ Rojo project, pinned toolchain (Rokit), bootstrap & lifecycle, logging, environment, typed contracts, readiness handshake, persistence primitives (in-memory), content data + validator, Lune tests, CI workflow |
@@ -32,7 +32,8 @@ Project-level status across phases.
 | Art direction and design system (Prompt 05) | ✅ 2026-12-15 — §3.5 (brand, tokens, components, 26 screens/sheets, concept art, production docs, prototype A–E). ⚠ Figma not created (blocker in FIGMA_HANDOFF §1) |
 | Blender pipeline (Prompt 06) | ✅ 2026-12-15 — §3.6 (Blender 5.3.0, `evtool.py`, validator, 3 prototype assets, AssetResolver, CI step). ⏳ 3D Importer calibration + uploads: owner ([ROBLOX_ASSET_IMPORT §4](../08-art-production/ROBLOX_ASSET_IMPORT.md#4-calibration-procedure-owner)) |
 | Roblox import acceptance (Prompts 06.1–06.2) | ✅ Static, skinned and animation imports accepted ([ROBLOX_ASSET_IMPORT §5.3–§5.5](../08-art-production/ROBLOX_ASSET_IMPORT.md)). Optional GLB import not run |
-| Next milestone | Owner review of D-051 … D-081 and approval → Prompt 07. **Do not start without approval** |
+| Hero creature production (Prompt 07.1) | ⏸ Concept A approved (D-082); production model ready for review ([SPROUTLING_PRODUCTION_REVIEW](../08-art-production/SPROUTLING_PRODUCTION_REVIEW.md)); import checklist ready ([SPROUTLING_PRODUCTION_IMPORT_CHECKLIST](../08-art-production/SPROUTLING_PRODUCTION_IMPORT_CHECKLIST.md)) |
+| Next milestone | Owner approval of the production Sproutling → owner import (mesh, texture, 3 clips) → agent verification, runtime integration and acceptance. **Prompt 07.2 not started** |
 
 ### 3.1 Studio runtime verification (Prompt 02.1) — 2026-12-15
 
@@ -342,6 +343,21 @@ Evidence: [ROBLOX_ASSET_IMPORT §5.3–§6.2](../08-art-production/ROBLOX_ASSET_
 - mobile testing;
 - controller testing;
 - 12-player performance.
+
+### 3.9 Sproutling production model (Prompt 07.1) — 2026-12-16
+
+Evidence: [SPROUTLING_PRODUCTION_CONCEPTS](../08-art-production/SPROUTLING_PRODUCTION_CONCEPTS.md) (concepts, owner approved A) and [SPROUTLING_PRODUCTION_REVIEW](../08-art-production/SPROUTLING_PRODUCTION_REVIEW.md) (final visual review gate). Decisions D-082 … D-086 and the D-069 Sproutling exception.
+
+| Area | Result |
+|---|---|
+| Concepts | Three rendered directions + prototype comparison; owner approved **A · Sunny Bean**; B and C preserved, not implemented |
+| Production model | `CRT-001_S1` revision 0.2.0: 3,368 tris, 1 mesh, 1 material, 512² painted atlas with a designed UV layout, 10 closed parts, 1.68 × 2.45 × 1.64 studs |
+| Rig and clips | Existing 10-bone skeleton unchanged; published Idle/Walk rebuilt **byte-identical** (hash-locked); new one-shot Hatch 1.6 s, Ability 0.8 s (`Cast` marker), Celebrate 0.6 s as `.rbxm` + FBX |
+| Validation | `evtool.py build`: pass 0/0; `validate`: 3 assets 0/0; `test`: 33 OK |
+| Prototype | Revision 0.1.0 archived under `prototype/` folders; still the live runtime model |
+| Previews | `assets/blender/previews/CRT-001_S1/production/` (hero, views, wireframe, rig, atlas, comparisons, gameplay scale, animation sheets) |
+
+**Not done (waiting for approval):** upload or import, runtime replacement, Studio playback on the production mesh, runtime one-shot clip playback.
 
 ## 4. Phase 1 deliverables
 

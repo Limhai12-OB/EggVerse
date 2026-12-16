@@ -24,7 +24,6 @@ roblox.yml
 *.swp
 
 # Secrets (never commit)
-.env
 *.env
 *.pem
 open-cloud-*.key
@@ -38,3 +37,5 @@ __pycache__/
 /assets/blender/reports/*.local.json
 *.blend1
 *.blend2
+config.bat
+node_modules

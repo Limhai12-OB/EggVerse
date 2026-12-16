@@ -9,6 +9,7 @@ Nothing outside --out is written; evtool.py promotes the files only if validatio
 
 from __future__ import annotations
 
+import utils.session
 import argparse
 import importlib.util
 import json

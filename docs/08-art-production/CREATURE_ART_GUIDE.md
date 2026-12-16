@@ -89,7 +89,7 @@ Manifest animation slots today are `Idle`, `Walk` (= follow), `Ability` and `Cel
 ## 7. Budgets (PERFORMANCE_STRATEGY)
 
 Per creature model:
-- ≤ 2,000 triangles;
+- ≤ 2,000 triangles (exception: Sproutling `CRT-001_S1` ≤ 4,000 as the hero benchmark, owner-approved 2026-12-16, D-069 update);
 - ≤ 3 textures at 512²;
 - ≤ 20 parts.
 

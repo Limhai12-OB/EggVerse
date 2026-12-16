@@ -18,7 +18,7 @@ MODEL_NAME_RE = re.compile(r"^[A-Z][A-Za-z0-9]*$")
 # Bones: PascalCase with optional _L / _R side suffix and optional _<n> chain index.
 BONE_NAME_RE = re.compile(r"^[A-Z][A-Za-z0-9]*(_[LR])?(_\d+)?$")
 # Animation clip names match AssetManifest.ANIMATION_SLOTS plus proposed additions.
-ANIMATION_SLOTS = ("Idle", "Walk", "Ability", "Celebrate", "Sleepy", "Spawn")
+ANIMATION_SLOTS = ("Idle", "Walk", "Ability", "Celebrate", "Hatch", "Sleepy", "Spawn")
 # Unified attachment set (D-056) and the live AssetManifest aliases kept during migration.
 ATTACHMENTS = ("RootAttachment", "HeadAttachment", "OverheadAttachment", "BackAttachment", "MouthAttachment", "TrailAttachment0", "TrailAttachment1")
 ATTACHMENT_ALIASES = {"RootAttachment": "Aura", "OverheadAttachment": "Overhead", "MouthAttachment": "Mouth"}

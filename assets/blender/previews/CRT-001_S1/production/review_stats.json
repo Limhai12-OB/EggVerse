@@ -1,0 +1,18 @@
+{
+  "triangles": 3368,
+  "vertices": 1704,
+  "materials": 1,
+  "texture": [
+    512,
+    512
+  ],
+  "bones": 10,
+  "clips": {
+    "Ability": 25,
+    "Celebrate": 19,
+    "Hatch": 49,
+    "Idle": 61,
+    "Walk": 31
+  },
+  "heightStuds": 2.453
+}

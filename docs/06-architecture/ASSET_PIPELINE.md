@@ -3,9 +3,9 @@
 | Field | Value |
 |---|---|
 | Document ID | EV-ARC-010 |
-| Version | 0.1.3 |
+| Version | 0.1.4 |
 | Status | Draft — Pending Owner Review |
-| Last updated | 2026-12-15 |
+| Last updated | 2026-12-16 |
 
 ## 1. Purpose
 
@@ -107,6 +107,15 @@ Details in [ROBLOX_ASSET_IMPORT §2.1 and §5](../08-art-production/ROBLOX_ASSET
   - Clip sources are built by `assets/blender/scripts/anim_rbxm` (GLB → JSON → KeyframeSequence `.rbxm`, Lune).
   - `AssetPipeline.spec` requires runtime clip ids to equal `roblox.animationAssetIds`.
   - The validator rejects ids for undeclared clips (`roblox.anim_clip`).
+
+### 8.4 Production revisions (Prompt 07.1, 2026-12-16)
+
+- **Revisions:** a production model is a new revision of the same asset id (`CRT-001_S1` 0.1.0 → 0.2.0, D-083). The previous revision's files move to `prototype/` sub-folders and its live Roblox ids stay in the manifest under `roblox.liveRevision` until the new revision is accepted in game.
+- **Painted atlases:** `evblend/paint.py` rasterises triangles in UV space, paints texels from 3D functions per part, dilates islands and box-filters 2× supersampling down to the atlas size (D-084). The palette atlas is still used for prototypes.
+- **Budget overrides:** a manifest `budget.maxTriangles` above the category default needs `decision`, `approvedBy` and `approvedOn`; otherwise the validator reports `budget.exception` (D-069 update).
+- **Animation sources:** `anim_rbxm/glb_clips.py <glb> <json> <manifest>` carries per-clip `rbxm` metadata (loop, priority, markers) for one-shot clips. Clips without it keep the looping/Core defaults the published Idle/Walk were built with, and they rebuild byte-identically. Their SHA-256 values are locked in the manifest (D-086).
+- **Preview folders:** `evtool.py build` now replaces only the build's own top-level previews; sub-folders (`concepts/`, `production/`, `prototype/`) survive rebuilds.
+- **Review renders:** `assets/blender/scripts/previews/sproutling_review.py` renders the review set (Cycles).
 
 ## 9. Open questions
 

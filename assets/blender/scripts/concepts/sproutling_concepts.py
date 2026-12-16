@@ -33,7 +33,7 @@ ARGS = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 ROOT = os.path.abspath(ARGS[0]) if ARGS else os.getcwd()
 QUICK = "--quick" in ARGS
 OUT = os.path.join(ROOT, "assets/blender/previews/CRT-001_S1/concepts")
-PROTOTYPE_GLB = os.path.join(ROOT, "assets/blender/exports/CRT-001_S1/Sproutling.glb")
+PROTOTYPE_GLB = os.path.join(ROOT, "assets/blender/exports/CRT-001_S1/prototype/Sproutling.glb")  # revision 0.1.0
 CELL = 480 if QUICK else 720
 SAMPLES = 24 if QUICK else 96
 BG = "#E9E4D8"
@@ -884,4 +884,5 @@ def main():
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, "assets/blender/source/CRT-001_S1_concepts.blend"))
 
 
-main()
+if __name__ == "__main__":  # importable by the production review script
+    main()

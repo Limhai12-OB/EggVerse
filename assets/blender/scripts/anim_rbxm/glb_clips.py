@@ -1,10 +1,13 @@
 """Extract a skinned GLB's bones and animation clips (Roblox space, sampled at 30 fps) to JSON.
 
 Step 1 of the Studio-free animation source build (Prompt 06.2, D-080):
-    python3 assets/blender/scripts/anim_rbxm/glb_clips.py <export.glb> <out.json>
+    python3 assets/blender/scripts/anim_rbxm/glb_clips.py <export.glb> <out.json> [<manifest.asset.json>]
     lune run assets/blender/scripts/anim_rbxm/build_rbxm.luau <out.json> <out_dir>
 The .rbxm files are KeyframeSequences an owner inserts in Studio and saves to Roblox.
 Roblox space: glTF +Z forward is mirrored to Roblox -Z (x and z negated), as in the importer.
+With a manifest, clips that declare an "rbxm" block (loop, priority, markers {name: frame}) carry it
+as "meta"; clips without one keep the defaults the published Idle/Walk were built with (looping,
+Core priority, no markers), so their .rbxm files rebuild byte-identically.
 """
 import json, math, struct, sys
 
@@ -55,5 +58,15 @@ for an in doc['animations']:
             rows+= [r(v) for v in rb(tr)]+[r(v) for v in rq(ro)]
         frames[bn] = rows
     anims[an['name']] = {'frames': nf, 'bones': frames}
-json.dump({'bones': bones, 'anims': anims}, open(sys.argv[2], 'w'))
+meta={}
+if len(sys.argv)>3:
+    man=json.load(open(sys.argv[3]))
+    model=man['modelName']
+    for a in man.get('animations',[]):
+        if a.get('rbxm'):
+            meta[f"{model}_{a['clip']}"]=a['rbxm']
+out={'bones': bones, 'anims': anims}
+if meta:
+    out['meta']=meta
+json.dump(out, open(sys.argv[2], 'w'))
 print(sys.argv[2], [b['name'] for b in bones], {k: v['frames'] for k, v in anims.items()})

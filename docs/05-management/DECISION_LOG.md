@@ -3,9 +3,9 @@
 | Field | Value |
 |---|---|
 | Document ID | EV-MGT-002 |
-| Version | 0.2.3 |
+| Version | 0.2.4 |
 | Status | Draft — Pending Owner Review |
-| Last updated | 2026-12-15 |
+| Last updated | 2026-12-16 |
 
 ## 1. Purpose
 
@@ -148,6 +148,32 @@ Gameplay, economy, content values and the Studio world are unchanged. All `Asset
 | D-081 | 2026-12-16 | Development continues in the owner's **private** experience 10788694227 (saved, never published by the agent); `places/EggVerse-dev.rbxl` stays as the local backup; Rojo unchanged | Local file only | Owner decision; animation assets must belong to the experience owner | Proposed | Workflow |
 
 D-071 update: the owner performed the first upload (EVCalibration via the 3D Importer). The agent still has made **no** upload.
+
+### 3.9 Prompt 07.1 — Sproutling production (owner approvals marked)
+
+| ID | Date | Decision | Alternatives considered | Reasoning | Status | Affects |
+|---|---|---|---|---|---|---|
+| D-082 | 2026-12-16 | Concept **A "Sunny Bean"** is the official base Sproutling design. Concept B "Bloom Bud" is preserved as a possible future evolution; concept C "Eggshell Sprout" as a possible newborn look, hatch-reveal prop or cosmetic. Neither is implemented in this milestone | B or C as the base | Matches the approved 2D sheet; clearest 64 px read; fits the existing skeleton | **Approved (owner, 2026-12-16)** | SPROUTLING_PRODUCTION_CONCEPTS, CRT-001_S1 |
+| D-083 | 2026-12-16 | The production model is a new **revision 0.2.0 of `CRT-001_S1`** (same asset id, new mesh and texture ids). Revision 0.1.0 files are archived under `prototype/` folders. In Studio the current template is kept as `SproutlingPrototype` until production acceptance | New asset id; overwrite the prototype | Owner instruction; keeps the fallback and the history | **Approved (owner, 2026-12-16)** | manifest, exports, Studio templates |
+| D-084 | 2026-12-16 | Production creatures use **one painted 512² albedo atlas** with a designed UV layout, painted from 3D functions by UV rasterisation (`evblend/paint.py`). The flat palette atlas (D-065) stays the default for prototypes and props | Cycles texture baking; hand painting; the palette atlas | Owner approved one 512² atlas for Sproutling. Deterministic, seam-safe (island dilation), no external tools | Approved for CRT-001_S1 (owner); Proposed as the general rule | evblend, CREATURE_ART_GUIDE |
+| D-085 | 2026-12-16 | New clips are **one-shots**: Hatch 1.6 s, Ability (Vine Call) 0.8 s with a `Cast` KeyframeMarker at frame 12 (VFX timing), Celebrate 0.6 s. All are non-looping, Action priority, start or end at rest, and are keyed on the existing 10 bones. Reduced motion skips them at runtime. Pipeline slot `Hatch` added | New bones for secondary motion; looping clips | No skeleton change, so the published Idle/Walk stay valid. Lengths follow CREATURE_ART_GUIDE §6 | Proposed | conventions, manifest, CreatureAnimator (future) |
+| D-086 | 2026-12-16 | The Sproutling skeleton and the published Idle/Walk keys live in `generators/sproutling_rig.py`, shared by every revision. The manifest records SHA-256 of the published `.rbxm` sources and a test fails if they drift. 0.2.0 rebuilds them byte-identically | Copy keys per revision | Prevents silently invalidating live animation ids | Proposed | generators, tests |
+
+**D-069 update (owner, 2026-12-16): Approved exception.** `CRT-001_S1` (Sproutling) may use up to **4,000 triangles** as a hero creature. It still uses one mesh, one material, one 512² texture, the 10-bone skeleton and ≤ 4 influences, and should use fewer triangles where quality allows (0.2.0 uses 3,368). The 2,000-triangle `creature-small` default is **unchanged for every other creature** until performance testing justifies more exceptions. Recorded in the manifest `budget` block (`decision`, `approvedBy`, `approvedOn`); the validator now rejects any above-default budget without these fields (`budget.exception`). D-069 itself remains Proposed.
+
+**Conventions used for Sproutling production (owner instruction, 2026-12-16).** The owner asked to proceed with the summarized conventions of D-056 (attachments), D-064 (axes/pivot/units), D-065 (one material), D-067 (rig/animation), D-078 (CreatureAnimator) and D-080 (animation route). They were followed; **their status stays Proposed**. Commitments in the full entries beyond those summaries, reported separately:
+- **D-056**:
+  - the live names `Aura`/`Overhead`/`Mouth` stay as aliases during a migration that is a future AssetManifest code change.
+  - The production model keeps all seven attachment positions unchanged. `MouthAttachment` (Roblox 0, 1.3, −1.1) sits about 0.3 studs in front of the production face, as it sat 0.5 studs in front of the prototype face. It is unchanged because changing it needs approval.
+- **D-064**:
+  - also fixes GLB Y-up export and the exact FBX exporter settings (Forward Z, Up Y, FBX Unit Scale, no leaf bones); both are used unchanged.
+  - Its "importer check pending owner" note was satisfied in 06.1.
+- **D-065**: specifies a **flat-cell palette atlas** (128² for prototypes). Sproutling 0.2.0 instead uses a painted 512² atlas, per the owner's "one 512×512 texture atlas" instruction (recorded as D-084).
+- **D-067**:
+  - also requires every clip to key every animated bone, one clip per FBX, rotation/location keys only, in-place clips, and an unweighted Root.
+  - All five clips follow this: the Celebrate hop is vertical and in place.
+- **D-078**: plays only Idle ↔ Walk today (reduced motion = Idle only). Playing Hatch/Ability/Celebrate needs a runtime extension after the owner approves the model and publishes the clips (checklist §4).
+- **D-080**: requires every new id to be verified by playback before it is recorded. This applies to the three new clips.
 
 ## 4. Cross-references
 

@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Document ID | EV-ART-015 |
-| Version | 0.1.0 |
-| Status | **Awaiting owner concept approval.** No production modeling, publishing or runtime change has been made |
+| Version | 0.2.0 |
+| Status | **Concept A approved by the owner (2026-12-16, D-082).** B kept as a future evolution idea, C as a newborn look / hatch prop / cosmetic idea; neither implemented. Production review: [SPROUTLING_PRODUCTION_REVIEW](SPROUTLING_PRODUCTION_REVIEW.md) |
 | Last updated | 2026-12-16 |
 
 ## 1. What this is
@@ -55,7 +55,7 @@ Concepts are shape and colour explorations built with subdivision surfaces and v
 ## 5. Decisions needing owner approval
 
 1. **Concept:** A (recommended), B or C, plus whether to add the tail-tip bud accent.
-2. **Triangle budget.** The documented budget (PERFORMANCE_STRATEGY §3, CREATURE_ART_GUIDE §7, D-069) is **≤ 2,000 triangles** for a creature. That is the primary authority, so it overrides the brief's provisional 3,000–6,000 range.
+2. **Triangle budget.** *(Owner decision 2026-12-16: hero exception ≤ 4,000 approved for Sproutling only; D-069 update.)* The documented budget (PERFORMANCE_STRATEGY §3, CREATURE_ART_GUIDE §7, D-069) is **≤ 2,000 triangles** for a creature. That is the primary authority, so it overrides the brief's provisional 3,000–6,000 range.
    - It is achievable for A, but it limits roundness (visible facets on the silhouette edge).
    - Proposal: approve a hero exception for CRT-001_S1 at **≤ 4,000 triangles** (still one material, one 512² texture, 10 bones), or keep 2,000.
 3. **Revision, not a new id:** the production model stays `CRT-001_S1` (S1 = Baby stage, naming conventions) with new mesh/texture asset ids. The current template is kept as `SproutlingPrototype` for fallback and comparison until the new one passes runtime QA.

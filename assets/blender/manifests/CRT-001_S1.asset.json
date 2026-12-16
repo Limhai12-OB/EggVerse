@@ -1,26 +1,28 @@
 {
   "schemaVersion": 1,
   "id": "CRT-001_S1",
-  "displayName": "Sproutling (simplified prototype)",
+  "displayName": "Sproutling",
   "modelName": "Sproutling",
   "category": "creature-small",
-  "version": "0.1.0",
-  "description": "Prompt 06 pipeline prototype of Sproutling stage 1: one skinned mesh, 10-bone rig, Idle + Walk, D-056 attachments. Matches AssetManifest.luau creatures[CRT-001] (modelName Sproutling, heightStuds 2.4). Not final art.",
+  "version": "0.2.0",
+  "description": "Production revision 0.2.0 of Sproutling stage 1 (owner-approved concept A 'Sunny Bean', Prompt 07.1): one skinned mesh, one material, one 512 painted albedo atlas, the unchanged 10-bone rig, published Idle/Walk plus Hatch, Ability (Vine Call) and Celebrate. Revision 0.1.0 (pipeline prototype) is archived under exports/CRT-001_S1/prototype/ and is still the live runtime model until the owner approves this revision.",
   "source": {
     "blend": "assets/blender/source/CRT-001_S1.blend",
     "generator": "assets/blender/scripts/generators/crt_001_s1.py"
   },
   "concept": [
     "design/creatures/sproutling-concept.svg",
+    "assets/blender/previews/CRT-001_S1/concepts/concept_A_threeq.png",
+    "docs/08-art-production/SPROUTLING_PRODUCTION_CONCEPTS.md",
     "docs/08-art-production/CREATURE_ART_GUIDE.md"
   ],
   "meshes": [
     {
       "name": "SM_Sproutling",
-      "maxTriangles": 2000
+      "maxTriangles": 4000
     }
   ],
-  "expectedComponents": 14,
+  "expectedComponents": 10,
   "exports": [
     {
       "format": "fbx",
@@ -38,6 +40,24 @@
       "contents": "animation",
       "clip": "Walk",
       "path": "assets/blender/exports/CRT-001_S1/Sproutling_Walk.fbx"
+    },
+    {
+      "format": "fbx",
+      "contents": "animation",
+      "clip": "Hatch",
+      "path": "assets/blender/exports/CRT-001_S1/Sproutling_Hatch.fbx"
+    },
+    {
+      "format": "fbx",
+      "contents": "animation",
+      "clip": "Ability",
+      "path": "assets/blender/exports/CRT-001_S1/Sproutling_Ability.fbx"
+    },
+    {
+      "format": "fbx",
+      "contents": "animation",
+      "clip": "Celebrate",
+      "path": "assets/blender/exports/CRT-001_S1/Sproutling_Celebrate.fbx"
     },
     {
       "format": "glb",
@@ -64,10 +84,10 @@
     {
       "path": "assets/blender/textures/T_Sproutling_Albedo.png",
       "size": [
-        128,
-        128
+        512,
+        512
       ],
-      "kind": "albedo-palette"
+      "kind": "albedo"
     }
   ],
   "rig": {
@@ -85,7 +105,7 @@
       "Foot_L",
       "Foot_R"
     ],
-    "maxInfluences": 2,
+    "maxInfluences": 4,
     "rootMotion": false
   },
   "animations": [
@@ -102,6 +122,45 @@
       "fps": 30,
       "loop": true,
       "priority": "Movement"
+    },
+    {
+      "clip": "Hatch",
+      "frames": 49,
+      "fps": 30,
+      "loop": false,
+      "priority": "Action",
+      "reducedMotion": "skip (show the creature at rest)",
+      "rbxm": {
+        "loop": false,
+        "priority": "Action"
+      }
+    },
+    {
+      "clip": "Ability",
+      "frames": 25,
+      "fps": 30,
+      "loop": false,
+      "priority": "Action",
+      "reducedMotion": "skip (VFX/result still fire)",
+      "rbxm": {
+        "loop": false,
+        "priority": "Action",
+        "markers": {
+          "Cast": 12
+        }
+      }
+    },
+    {
+      "clip": "Celebrate",
+      "frames": 19,
+      "fps": 30,
+      "loop": false,
+      "priority": "Action",
+      "reducedMotion": "skip",
+      "rbxm": {
+        "loop": false,
+        "priority": "Action"
+      }
     }
   ],
   "attachments": [
@@ -213,11 +272,34 @@
       },
       "excluded": {
         "75070291997757": "duplicate of Idle uploaded by mistake; never referenced"
+      },
+      "sha256": {
+        "Idle": "fa87a5dd6a3f28f8d0983fa1ba856dc20daa892c4f721055834b3b245b027a72",
+        "Walk": "eca684b61e9a611205499585e35cb653268cd9843dd0e08be6eb06cdb60328b9"
+      },
+      "reusedBy": "0.2.0: rebuilt from the production Sproutling.glb on 2026-12-16 with identical bytes (same skeleton and keys)"
+    },
+    "liveRevision": {
+      "version": "0.1.0",
+      "label": "pipeline prototype",
+      "files": "assets/blender/exports/CRT-001_S1/prototype/",
+      "note": "meshAssetIds/textureAssetIds belong to revision 0.1.0 (the runtime template today). Idle/Walk animation ids are skeleton-only and are reused by 0.2.0."
+    },
+    "pendingRevision": {
+      "version": "0.2.0",
+      "status": "awaiting owner visual approval (Prompt 07.1 final gate); not uploaded",
+      "meshAssetIds": {},
+      "textureAssetIds": {},
+      "animationAssetIds": {},
+      "animationSources": {
+        "Hatch": "assets/blender/exports/CRT-001_S1/Sproutling_Hatch.rbxm",
+        "Ability": "assets/blender/exports/CRT-001_S1/Sproutling_Ability.rbxm",
+        "Celebrate": "assets/blender/exports/CRT-001_S1/Sproutling_Celebrate.rbxm"
       }
     }
   },
   "status": {
-    "production": "prototype",
+    "production": "review",
     "validation": "pass",
     "approvedBy": null
   },
@@ -226,19 +308,29 @@
     "author": "EggVerse project (generated by the repository pipeline)",
     "thirdParty": []
   },
+  "budget": {
+    "maxTriangles": 4000,
+    "decision": "D-069",
+    "approvedBy": "project owner",
+    "approvedOn": "2026-12-16",
+    "notes": "Sproutling-only hero exception to the creature-small default (2,000). One mesh, one material, one 512 texture, 10 bones still apply."
+  },
   "geometry": {
-    "triangles": 848,
-    "vertices": 452,
+    "triangles": 3368,
+    "vertices": 1704,
     "meshes": {
-      "SM_Sproutling": 848
+      "SM_Sproutling": 3368
     },
     "dimensionsRoblox": [
-      1.318,
-      2.3599,
-      1.5782
+      1.68,
+      2.4526,
+      1.6443
     ],
     "bones": 10,
     "actions": [
+      "Ability",
+      "Celebrate",
+      "Hatch",
       "Idle",
       "Walk"
     ],

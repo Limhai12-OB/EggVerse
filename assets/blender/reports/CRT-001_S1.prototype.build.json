@@ -1,0 +1,546 @@
+{
+  "asset": "CRT-001_S1",
+  "blenderVersion": "5.3.0",
+  "blenderBuildHash": "02f0899d78e3",
+  "pythonVersion": "3.13.13",
+  "quick": false,
+  "stats": {
+    "vertices": 452,
+    "faces": 532,
+    "triangles": 848,
+    "ngons": 0,
+    "looseVertices": 0,
+    "looseEdges": 0,
+    "nonManifoldEdges": 0,
+    "degenerateFaces": 0,
+    "duplicateVertices": 0,
+    "components": 14,
+    "inconsistentNormals": 0,
+    "uvOutOfRange": 0,
+    "unweightedVertices": 0,
+    "rootInfluencedVertices": 0,
+    "meshes": [
+      {
+        "name": "SM_Sproutling",
+        "vertices": 452,
+        "faces": 532,
+        "triangles": 848,
+        "ngons": 0,
+        "looseVertices": 0,
+        "looseEdges": 0,
+        "nonManifoldEdges": 0,
+        "degenerateFaces": 0,
+        "duplicateVertices": 0,
+        "components": 14,
+        "inconsistentNormals": 0,
+        "uvLayers": 1,
+        "hasUV": true,
+        "uvOutOfRange": 0,
+        "materialSlots": 1,
+        "materials": [
+          "M_Sproutling"
+        ],
+        "transformsApplied": true,
+        "boundsMin": [
+          -0.659,
+          -0.615,
+          0.0
+        ],
+        "boundsMax": [
+          0.659,
+          0.9632,
+          2.3599
+        ],
+        "maxInfluences": 2,
+        "unweightedVertices": 0,
+        "rootInfluencedVertices": 0
+      }
+    ],
+    "materialSlots": 1,
+    "materialSlotsMin": 1,
+    "uvLayers": 1,
+    "hasUV": true,
+    "transformsApplied": true,
+    "maxInfluences": 2,
+    "boundsMin": [
+      -0.659,
+      -0.615,
+      0.0
+    ],
+    "boundsMax": [
+      0.659,
+      0.9632,
+      2.3599
+    ],
+    "dimensions": [
+      1.318,
+      1.5782,
+      2.3599
+    ],
+    "dimensionsRoblox": [
+      1.318,
+      2.3599,
+      1.5782
+    ],
+    "textures": [
+      {
+        "name": "T_Sproutling_Albedo",
+        "size": [
+          128,
+          128
+        ]
+      }
+    ],
+    "bones": [
+      "Root",
+      "Body",
+      "Head",
+      "Sprout",
+      "Leaf_L",
+      "Leaf_R",
+      "Tail_1",
+      "Tail_2",
+      "Foot_L",
+      "Foot_R"
+    ],
+    "armatureTransformApplied": true,
+    "actions": {
+      "Idle": {
+        "action": "Sproutling_Idle",
+        "frameStart": 1,
+        "frameEnd": 61,
+        "frames": 61,
+        "loopsCleanly": true,
+        "curves": 54
+      },
+      "Walk": {
+        "action": "Sproutling_Walk",
+        "frameStart": 1,
+        "frameEnd": 31,
+        "frames": 31,
+        "loopsCleanly": true,
+        "curves": 54
+      }
+    },
+    "attachments": {
+      "RootAttachment": [
+        0.0,
+        1.1,
+        0.0
+      ],
+      "OverheadAttachment": [
+        0.0,
+        3.0,
+        0.0
+      ],
+      "MouthAttachment": [
+        0.0,
+        1.3,
+        -1.1
+      ],
+      "HeadAttachment": [
+        0.0,
+        1.7,
+        0.0
+      ],
+      "BackAttachment": [
+        0.0,
+        1.0,
+        0.62
+      ],
+      "TrailAttachment0": [
+        0.0,
+        0.35,
+        0.5
+      ],
+      "TrailAttachment1": [
+        0.0,
+        0.95,
+        0.6
+      ]
+    }
+  },
+  "deformation": [
+    {
+      "action": "Sproutling_Idle",
+      "samples": [
+        {
+          "frame": 1,
+          "maxDisplacement": 0.0,
+          "minZ": 0.0,
+          "nan": false
+        },
+        {
+          "frame": 16,
+          "maxDisplacement": 0.1672,
+          "minZ": 0.0,
+          "nan": false
+        },
+        {
+          "frame": 31,
+          "maxDisplacement": 0.0,
+          "minZ": 0.0,
+          "nan": false
+        },
+        {
+          "frame": 46,
+          "maxDisplacement": 0.1655,
+          "minZ": 0.0,
+          "nan": false
+        },
+        {
+          "frame": 61,
+          "maxDisplacement": 0.0,
+          "minZ": 0.0,
+          "nan": false
+        }
+      ]
+    },
+    {
+      "action": "Sproutling_Walk",
+      "samples": [
+        {
+          "frame": 1,
+          "maxDisplacement": 0.255,
+          "minZ": 0.0,
+          "nan": false
+        },
+        {
+          "frame": 8,
+          "maxDisplacement": 0.1636,
+          "minZ": 0.0,
+          "nan": false
+        },
+        {
+          "frame": 16,
+          "maxDisplacement": 0.255,
+          "minZ": 0.0,
+          "nan": false
+        },
+        {
+          "frame": 23,
+          "maxDisplacement": 0.1636,
+          "minZ": 0.0,
+          "nan": false
+        },
+        {
+          "frame": 31,
+          "maxDisplacement": 0.255,
+          "minZ": 0.0,
+          "nan": false
+        }
+      ]
+    }
+  ],
+  "attachmentFollow": [
+    {
+      "child": "TEST_Cosmetic",
+      "target": "HeadAttachment",
+      "samples": [
+        {
+          "clip": "Idle",
+          "frame": 1,
+          "offset": 0.1811,
+          "targetPos": [
+            0.0,
+            0.0,
+            1.7
+          ]
+        },
+        {
+          "clip": "Idle",
+          "frame": 31,
+          "offset": 0.1811,
+          "targetPos": [
+            0.0,
+            0.0,
+            1.7
+          ]
+        },
+        {
+          "clip": "Idle",
+          "frame": 46,
+          "offset": 0.1811,
+          "targetPos": [
+            0.0261,
+            0.0393,
+            1.6985
+          ]
+        },
+        {
+          "clip": "Walk",
+          "frame": 1,
+          "offset": 0.1811,
+          "targetPos": [
+            -0.0549,
+            -0.0262,
+            1.698
+          ]
+        },
+        {
+          "clip": "Walk",
+          "frame": 16,
+          "offset": 0.1811,
+          "targetPos": [
+            0.0549,
+            -0.0262,
+            1.698
+          ]
+        },
+        {
+          "clip": "Walk",
+          "frame": 24,
+          "offset": 0.1811,
+          "targetPos": [
+            -0.0109,
+            0.049,
+            1.8132
+          ]
+        }
+      ],
+      "offsetDrift": 0.0,
+      "targetTravel": 0.1152
+    }
+  ],
+  "exports": [
+    {
+      "path": "Sproutling.fbx",
+      "bytes": 57660,
+      "format": "fbx",
+      "contents": "rig",
+      "clip": null
+    },
+    {
+      "path": "Sproutling_Idle.fbx",
+      "bytes": 155500,
+      "format": "fbx",
+      "contents": "animation",
+      "clip": "Idle"
+    },
+    {
+      "path": "Sproutling_Walk.fbx",
+      "bytes": 143548,
+      "format": "fbx",
+      "contents": "animation",
+      "clip": "Walk"
+    },
+    {
+      "path": "Sproutling.glb",
+      "bytes": 122512,
+      "format": "glb",
+      "contents": "rig",
+      "clip": null
+    }
+  ],
+  "blend": {
+    "file": "CRT-001_S1.blend",
+    "bytes": 113719
+  },
+  "texture": {
+    "file": "T_Sproutling_Albedo.png",
+    "bytes": 1248
+  },
+  "renders": [
+    "previews/Sproutling_front.png",
+    "previews/Sproutling_right.png",
+    "previews/Sproutling_rear.png",
+    "previews/Sproutling_threeq.png",
+    "previews/Sproutling_top.png",
+    "previews/Sproutling_sheet.png",
+    "previews/Sproutling_scale.png",
+    "previews/Sproutling_turntable.png",
+    "previews/Sproutling_poses.png"
+  ],
+  "render": {
+    "engine": "BLENDER_EEVEE",
+    "size": 512,
+    "samples": 16
+  },
+  "reimport": [
+    {
+      "file": "Sproutling.fbx",
+      "meshes": 1,
+      "triangles": 848,
+      "bones": 10,
+      "actions": [],
+      "images": [
+        "T_Sproutling_Albedo"
+      ],
+      "boundsMin": [
+        -0.659,
+        -0.615,
+        -0.0
+      ],
+      "boundsMax": [
+        0.659,
+        0.9632,
+        2.3599
+      ],
+      "dimensions": [
+        1.318,
+        1.5782,
+        2.3599
+      ]
+    },
+    {
+      "file": "Sproutling_Idle.fbx",
+      "meshes": 1,
+      "triangles": 848,
+      "bones": 10,
+      "actions": [
+        "RIG_Sproutling|Scene"
+      ],
+      "images": [
+        "T_Sproutling_Albedo"
+      ],
+      "boundsMin": [
+        -0.659,
+        -0.615,
+        -0.0
+      ],
+      "boundsMax": [
+        0.659,
+        0.9632,
+        2.3599
+      ],
+      "dimensions": [
+        1.318,
+        1.5782,
+        2.3599
+      ]
+    },
+    {
+      "file": "Sproutling_Walk.fbx",
+      "meshes": 1,
+      "triangles": 848,
+      "bones": 10,
+      "actions": [
+        "RIG_Sproutling|Scene"
+      ],
+      "images": [
+        "T_Sproutling_Albedo"
+      ],
+      "boundsMin": [
+        -0.659,
+        -0.615,
+        -0.0
+      ],
+      "boundsMax": [
+        0.659,
+        0.9632,
+        2.3599
+      ],
+      "dimensions": [
+        1.318,
+        1.5782,
+        2.3599
+      ]
+    },
+    {
+      "file": "Sproutling.glb",
+      "meshes": 1,
+      "triangles": 848,
+      "bones": 10,
+      "actions": [
+        "Sproutling_Idle",
+        "Sproutling_Walk"
+      ],
+      "images": [
+        "T_Sproutling_Albedo"
+      ],
+      "boundsMin": [
+        -0.659,
+        -0.615,
+        -0.0
+      ],
+      "boundsMax": [
+        0.659,
+        0.9632,
+        2.3599
+      ],
+      "dimensions": [
+        1.318,
+        1.5782,
+        2.3599
+      ]
+    }
+  ],
+  "timings": {
+    "generateSeconds": 0.109,
+    "inspectSeconds": 0.016,
+    "exportSeconds": 0.143,
+    "saveSeconds": 0.004,
+    "renderSeconds": 3.436,
+    "reimportSeconds": 0.132,
+    "wallSeconds": 7.02
+  },
+  "notes": [],
+  "files": {
+    "assets/blender/source/CRT-001_S1.blend": {
+      "sha256": "ad78bd8fe38659a70d655f049836aeb7f91cf984ecfe7cb1e8e78a00c09d3283",
+      "bytes": 113719
+    },
+    "assets/blender/exports/CRT-001_S1/Sproutling.fbx": {
+      "sha256": "57fe9c1328a262ad5ef9beb791aa22ce6a87fc6bbaa770b1b0dd49f3582a20fc",
+      "bytes": 57660
+    },
+    "assets/blender/exports/CRT-001_S1/Sproutling_Idle.fbx": {
+      "sha256": "388a62eef75dc2bd3e2e05651cb0875204b7569e45ce06a5e22d7337cd4da53b",
+      "bytes": 155500
+    },
+    "assets/blender/exports/CRT-001_S1/Sproutling_Walk.fbx": {
+      "sha256": "1bbd33ddfc706fccf0f5ab708c82719b3d3251b282df578de60291d2bd55c19a",
+      "bytes": 143548
+    },
+    "assets/blender/exports/CRT-001_S1/Sproutling.glb": {
+      "sha256": "3ee771117b445f674294dc6239b69d9defa17549c887f3c55d89dbdb7c59178a",
+      "bytes": 122512
+    },
+    "assets/blender/textures/T_Sproutling_Albedo.png": {
+      "sha256": "d6f58b84088d403ce5b3dfbe1abad533f024280f7868fbbb7a3d3ea6761034ac",
+      "bytes": 1248
+    },
+    "assets/blender/previews/CRT-001_S1/Sproutling_front.png": {
+      "sha256": "861dc1bf860e5e9ea199fc33ce738d8483ac32edf54ff32a03c726746ffd6464",
+      "bytes": 146664
+    },
+    "assets/blender/previews/CRT-001_S1/Sproutling_poses.png": {
+      "sha256": "7d363e7836c85f6c7edd93a960974e444ffbc74df5d8d4c8a2aefffa65e4daf2",
+      "bytes": 115250
+    },
+    "assets/blender/previews/CRT-001_S1/Sproutling_rear.png": {
+      "sha256": "d7d733acdd22d6330e61d935f5403b2ffcb05e317ff5e05c5ca599cd4e2b15f2",
+      "bytes": 143261
+    },
+    "assets/blender/previews/CRT-001_S1/Sproutling_right.png": {
+      "sha256": "3be17bc0f4de517252bf04ecc1979fd25a5fa451ba1b37f60800b3d9a97c7719",
+      "bytes": 136955
+    },
+    "assets/blender/previews/CRT-001_S1/Sproutling_scale.png": {
+      "sha256": "852d2237f1b37ab70edb46d058bd858c1d29059b33b0a178b112a76369de010a",
+      "bytes": 116280
+    },
+    "assets/blender/previews/CRT-001_S1/Sproutling_sheet.png": {
+      "sha256": "58211e174636a5758809ba7ebd9be1075df0aa72ab07fc0bf35953d2171853b3",
+      "bytes": 414642
+    },
+    "assets/blender/previews/CRT-001_S1/Sproutling_threeq.png": {
+      "sha256": "ebe48c7790e436d439f32c3069af6dd14fcbbffd5f757a783abef410343ee6b7",
+      "bytes": 121304
+    },
+    "assets/blender/previews/CRT-001_S1/Sproutling_top.png": {
+      "sha256": "de2678e750977d2962c9d7e717d17903172d66971a257811b09adf4916a771d3",
+      "bytes": 159926
+    },
+    "assets/blender/previews/CRT-001_S1/Sproutling_turntable.png": {
+      "sha256": "59cc45dd48d784c7f04bf09c950234a8f322734989deba53f5af944bcbdb9448",
+      "bytes": 155950
+    }
+  },
+  "validation": {
+    "errors": 0,
+    "warnings": 0,
+    "status": "pass"
+  },
+  "builtAt": "2026-12-15T16:16:52"
+}
