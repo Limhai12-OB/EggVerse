@@ -59,7 +59,8 @@ local function creature(
 	modelName: string,
 	height: number,
 	pipelineId: string?,
-	source: Source?
+	source: Source?,
+	animations: { [string]: string }?
 ): ModelAsset
 	return {
 		pipelineId = pipelineId,
@@ -68,13 +69,19 @@ local function creature(
 		folder = "Creatures",
 		modelName = modelName,
 		heightStuds = height,
-		animations = {},
+		animations = animations or {},
 		textures = {},
 	}
 end
 
+-- Owner-published Animation assets (Prompt 06.2, D-080): verified by playback on the imported skeleton.
+local SPROUTLING_CLIPS = {
+	Idle = "rbxassetid://140125951536232", -- Sproutling_Idle, 2.0 s loop
+	Walk = "rbxassetid://96425174223682", -- Sproutling_Walk, 1.0 s loop
+}
+
 local creatures: { [string]: ModelAsset } = {
-	["CRT-001"] = creature("sproutling", "Sproutling", 2.4, "CRT-001_S1", "Imported"),
+	["CRT-001"] = creature("sproutling", "Sproutling", 2.4, "CRT-001_S1", "Imported", SPROUTLING_CLIPS),
 	["CRT-002"] = creature("emberpup", "Emberpup", 2.4),
 	["CRT-003"] = creature("puddlet", "Puddlet", 2.4),
 }

@@ -241,6 +241,9 @@ def validate_manifest(data: dict, root: str | None = None, check_files: bool = T
     for clip, val in (rb.get("animationAssetIds") or {}).items():
         if not isinstance(val, str) or not ROBLOX_ASSET_ID_RE.match(val):
             out.append(finding("error", "roblox.id", aid, f"roblox.animationAssetIds.{clip} must be a numeric string"))
+        declared = {a.get("clip") for a in data.get("animations", []) if isinstance(a, dict)}
+        if clip not in declared:
+            out.append(finding("error", "roblox.anim_clip", aid, f"roblox.animationAssetIds.{clip} has no matching declared animation clip"))
     for group in ("meshAssetIds", "textureAssetIds"):
         for part, val in (rb.get(group) or {}).items():
             if not isinstance(val, str) or not ROBLOX_ASSET_ID_RE.match(val):

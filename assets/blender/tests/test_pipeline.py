@@ -88,6 +88,12 @@ class ManifestTests(unittest.TestCase):
         m["roblox"].update({"uploadedBy": "owner", "uploadedOn": "2026-12-15"})
         self.assertNotIn("roblox.provenance", codes(MF.validate_manifest(m)))
 
+    def test_animation_ids_must_match_declared_clips(self):
+        m = load("CRT-001_S1")
+        self.assertNotIn("roblox.anim_clip", codes(MF.validate_manifest(m)))
+        m["roblox"]["animationAssetIds"]["Dance"] = "123"
+        self.assertIn("roblox.anim_clip", codes(MF.validate_manifest(m)))
+
     def test_importer_mesh_and_texture_ids(self):
         m = load("EGG-MEADOW")
         m["roblox"].update({"textureAssetIds": {}, "uploadedBy": None, "uploadedOn": None})

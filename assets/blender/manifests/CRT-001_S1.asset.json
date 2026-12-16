@@ -167,12 +167,15 @@
   ],
   "roblox": {
     "modelAssetId": null,
-    "animationAssetIds": {},
+    "animationAssetIds": {
+      "Idle": "140125951536232",
+      "Walk": "96425174223682"
+    },
     "localImport": {
       "format": "fbx",
       "date": "2026-12-15",
       "tool": "Studio 3D Importer",
-      "notes": "Skinned mesh with 10 Bone instances. Idle/Walk Animation assets NOT uploaded yet (animationAssetIds empty). Packaged as ReplicatedStorage.EggVerseAssets.Creatures.Sproutling.",
+      "notes": "Skinned mesh with 10 Bone instances. Packaged as ReplicatedStorage.EggVerseAssets.Creatures.Sproutling.",
       "sizeStuds": [
         1.318,
         2.36,
@@ -181,13 +184,36 @@
       "bones": 10,
       "orientationOk": true
     },
-    "uploadedBy": "project owner (Studio 3D Importer)",
+    "uploadedBy": "project owner (Studio 3D Importer; Studio Save to Roblox for animations)",
     "uploadedOn": "2026-12-15",
     "meshAssetIds": {
       "SM_Sproutling": "118817883840081"
     },
     "textureAssetIds": {
       "T_Sproutling_Albedo": "118158464393032"
+    },
+    "animationUpload": {
+      "date": "2026-12-16",
+      "tool": "Studio: Insert from File (KeyframeSequence .rbxm) -> Save to Roblox, by the project owner",
+      "sources": {
+        "Idle": "assets/blender/exports/CRT-001_S1/Sproutling_Idle.rbxm",
+        "Walk": "assets/blender/exports/CRT-001_S1/Sproutling_Walk.rbxm"
+      },
+      "builtWith": "assets/blender/scripts/anim_rbxm (glb_clips.py + build_rbxm.luau) from Sproutling.glb",
+      "verified": {
+        "Idle": {
+          "lengthSeconds": 2.0,
+          "looped": true
+        },
+        "Walk": {
+          "lengthSeconds": 1.0,
+          "looped": true,
+          "footSwingDeg": 20
+        }
+      },
+      "excluded": {
+        "75070291997757": "duplicate of Idle uploaded by mistake; never referenced"
+      }
     }
   },
   "status": {

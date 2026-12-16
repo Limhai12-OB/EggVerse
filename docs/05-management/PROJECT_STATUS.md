@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document ID | EV-MGT-001 |
-| Version | 0.5.2 |
+| Version | 0.5.3 |
 | Status | Current |
 | Last updated | 2026-12-15 |
 
@@ -20,7 +20,7 @@ Project-level status across phases.
 | Item | Status |
 |---|---|
 | **Phase** | M0.7 — Blender pipeline + Roblox import acceptance (Prompts 06, 06.1, 06.2) |
-| **State** | ✅ Prompt 06.2 (§3.8): imported Meadow Egg and Sproutling run in the full gameplay loop, persist across save and reopen, and have framing fixed and a reusable animation controller. ⏳ **Animations not uploaded**, so animation playback on the imported skeleton is unverified. ⏸ Stopped after 06.2; waiting for owner approval |
+| **State** | ✅ Prompt 06.2 complete (§3.8): imported Meadow Egg and Sproutling plus the owner-published Idle/Walk animations run in the full gameplay loop and persist across save and reopen. ⏸ Stopped before Prompt 07; waiting for owner approval |
 | Phase 1 | ✅ Complete (design docs); corrections applied in Phase 2 (see §5.1) |
 | Gameplay code | ✅ Vertical slice: Coins, personal egg spawns, single hatch (3 starters), equip + follower, Grow/Burn/Soak on P-01, reward once, Leaf Swirl aura, HUD and guided goals. **Not implemented:** evolution, quests, essence, batch hatching, other zones, monetization |
 | Technical infrastructure | ✅ Rojo project, pinned toolchain (Rokit), bootstrap & lifecycle, logging, environment, typed contracts, readiness handshake, persistence primitives (in-memory), content data + validator, Lune tests, CI workflow |
@@ -31,8 +31,8 @@ Project-level status across phases.
 | Refinement and QA (Prompt 04) | ✅ 2026-12-15 — §3.4 (bypass sealed, hatch/HUD/sign/egg fixes, 200 tests). ⏳ Multiplayer: owner checklist §3.4.6 |
 | Art direction and design system (Prompt 05) | ✅ 2026-12-15 — §3.5 (brand, tokens, components, 26 screens/sheets, concept art, production docs, prototype A–E). ⚠ Figma not created (blocker in FIGMA_HANDOFF §1) |
 | Blender pipeline (Prompt 06) | ✅ 2026-12-15 — §3.6 (Blender 5.3.0, `evtool.py`, validator, 3 prototype assets, AssetResolver, CI step). ⏳ 3D Importer calibration + uploads: owner ([ROBLOX_ASSET_IMPORT §4](../08-art-production/ROBLOX_ASSET_IMPORT.md#4-calibration-procedure-owner)) |
-| Roblox import acceptance (Prompts 06.1–06.2) | ✅ Static and skinned FBX accepted; imported assets live in gameplay (§3.8). ⏳ Idle/Walk Animation upload (owner choice, [ROBLOX_ASSET_IMPORT §6.2](../08-art-production/ROBLOX_ASSET_IMPORT.md)) |
-| Next milestone | Owner uploads (or authorises) the Idle/Walk animations → agent records the ids and verifies playback → owner review of D-051 … D-079 → Prompt 07. **Do not start without approval** |
+| Roblox import acceptance (Prompts 06.1–06.2) | ✅ Static, skinned and animation imports accepted ([ROBLOX_ASSET_IMPORT §5.3–§5.5](../08-art-production/ROBLOX_ASSET_IMPORT.md)). Optional GLB import not run |
+| Next milestone | Owner review of D-051 … D-081 and approval → Prompt 07. **Do not start without approval** |
 
 ### 3.1 Studio runtime verification (Prompt 02.1) — 2026-12-15
 
@@ -316,7 +316,7 @@ The agent uploaded nothing. The importer-created ids (mesh `116643674730221`, im
 
 ### 3.8 Imported assets in gameplay (Prompt 06.2) — 2026-12-15
 
-Evidence: [ROBLOX_ASSET_IMPORT §5.3–§6.2](../08-art-production/ROBLOX_ASSET_IMPORT.md). Decisions D-076 … D-079.
+Evidence: [ROBLOX_ASSET_IMPORT §5.3–§6.2](../08-art-production/ROBLOX_ASSET_IMPORT.md). Decisions D-076 … D-081. Completed 2026-12-16.
 
 | Area | Result |
 |---|---|
@@ -326,11 +326,13 @@ Evidence: [ROBLOX_ASSET_IMPORT §5.3–§6.2](../08-art-production/ROBLOX_ASSET_
 | Code | `ViewportFraming` (imported egg and creature framing fixed), `CreatureAnimator` (Idle ↔ Walk, reduced motion, inert fallback), HatchPanel reveal in a `WorldModel`, aura on `Root.Aura` |
 | Gameplay loop (playtest) | collect → hatch → equip → follow → ability → puzzle → reward → Leaf Swirl → reset, all on imported assets; no EggVerse errors |
 | Persistence | Save → close → reopen: templates, bones, Animator and all ids intact |
-| Tests | `scripts/check.sh`: 222 Lune tests in 14 spec files (new `ArtRuntime.spec`, 5 tests), 29 pipeline tests, validation 0/0, Rojo build |
+| Animations | Idle `140125951536232` (2.0 s) and Walk `96425174223682` (1.0 s), owner-published, verified by playback on the imported skeleton; 0.2 s linear cross-fade; reduced motion = Idle; follower and hatch reveal animate in a playtest; survives character reset and save/reopen. Duplicate `75070291997757` unused |
+| Tests | `scripts/check.sh`: 222 Lune tests in 14 spec files (new `ArtRuntime.spec`, 5 tests), 30 pipeline tests, validation 0/0, Rojo build |
 
 **Not verified:**
-- **Idle/Walk playback on the imported skeleton.** No Animation asset exists; the controller's playing path is unverified, and the agent's earlier harness clips do not count.
+- The in-game reduced-motion toggle was not exercised in a playtest (no in-game setting; it needs the owner's Roblox Reduced Motion setting). The same path was verified on the real controller and clips in Edit mode.
 - Optional GLB import.
+- Open Cloud uploads through Studio MCP fail ("x-api-key too long"), so the owner published the animations manually.
 
 **Outstanding (unchanged):**
 - Figma native deliverables;

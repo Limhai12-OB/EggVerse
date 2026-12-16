@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document ID | EV-MGT-002 |
-| Version | 0.2.2 |
+| Version | 0.2.3 |
 | Status | Draft — Pending Owner Review |
 | Last updated | 2026-12-15 |
 
@@ -144,6 +144,8 @@ Gameplay, economy, content values and the Studio world are unchanged. All `Asset
 | D-077 | 2026-12-15 | Viewport auto-framing only for imported models (bounding sphere of visible parts, keeping the camera direction); hand-tuned procedural framing unchanged | Auto-frame everything | Fixes the cropped imported egg without changing approved procedural visuals | Proposed | HatchPanel, Components |
 | D-078 | 2026-12-15 | `CreatureAnimator`: one client module plays manifest clips (Idle ↔ Walk cross-fade 0.2 s, reduced motion = Idle only) and is inert without clips; FollowerController drops its procedural bob/walk hop only when clips play | Per-controller animation code; Humanoid-based rigs | Single place for creature animation; fallback preserved | Proposed | FollowerController, HatchPanel |
 | D-079 | 2026-12-15 | The aura orbit centres on `Root.Aura` | Hard-coded 1.2 × scale | One source for attachment positions (D-068); about 0.13 studs lower on procedural followers | Proposed | FollowerController |
+| D-080 | 2026-12-16 | Animation sources are KeyframeSequence `.rbxm` files built reproducibly from the Blender GLB clips (`anim_rbxm`, Lune). The owner publishes them from Studio (Insert from File → Save to Roblox). Every id is verified by playback (length + motion) before it is recorded | Animation Editor FBX import (native dialog, not scriptable); Open Cloud upload (blocked: MCP token rejected, header too long) | Scriptable, diffable, byte-reproducible; caught a mislabelled duplicate upload | Proposed | Pipeline, CRT-001 manifest |
+| D-081 | 2026-12-16 | Development continues in the owner's **private** experience 10788694227 (saved, never published by the agent); `places/EggVerse-dev.rbxl` stays as the local backup; Rojo unchanged | Local file only | Owner decision; animation assets must belong to the experience owner | Proposed | Workflow |
 
 D-071 update: the owner performed the first upload (EVCalibration via the 3D Importer). The agent still has made **no** upload.
 

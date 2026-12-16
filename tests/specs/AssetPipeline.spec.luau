@@ -125,6 +125,15 @@ return function(t, shim)
 					expect(rb.modelAssetId ~= nil or next(rb.meshAssetIds or {}) ~= nil).toBe(true)
 				end
 			end
+			-- Runtime clip ids must be exactly the owner uploads recorded in the pipeline manifest.
+			for _, asset in runtime do
+				for slot, contentId in asset.animations do
+					expect(asset.pipelineId).toBeTruthy()
+					local recorded = (manifests[asset.pipelineId].roblox.animationAssetIds or {})[slot]
+					expect(recorded).toBeTruthy()
+					expect(contentId).toBe("rbxassetid://" .. tostring(recorded))
+				end
+			end
 		end)
 
 		t.it("every declared export, texture and source file is in the repository", function()

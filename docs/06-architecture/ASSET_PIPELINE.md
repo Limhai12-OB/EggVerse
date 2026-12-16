@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document ID | EV-ARC-010 |
-| Version | 0.1.2 |
+| Version | 0.1.3 |
 | Status | Draft — Pending Owner Review |
 | Last updated | 2026-12-15 |
 
@@ -103,6 +103,10 @@ Details in [ROBLOX_ASSET_IMPORT §2.1 and §5](../08-art-production/ROBLOX_ASSET
   - Without clips it is inert, and the procedural bob/hop remains.
   - Used by FollowerController, and by the HatchPanel reveal inside a `WorldModel`, which a ViewportFrame needs for Animators to run.
 - The Leaf Swirl orbit is centred on `Root.Aura` (falls back to the old offset).
+- **Animations live (2026-12-16):** CRT-001 `animations = { Idle = 140125951536232, Walk = 96425174223682 }`, owner-published and verified by playback.
+  - Clip sources are built by `assets/blender/scripts/anim_rbxm` (GLB → JSON → KeyframeSequence `.rbxm`, Lune).
+  - `AssetPipeline.spec` requires runtime clip ids to equal `roblox.animationAssetIds`.
+  - The validator rejects ids for undeclared clips (`roblox.anim_clip`).
 
 ## 9. Open questions
 

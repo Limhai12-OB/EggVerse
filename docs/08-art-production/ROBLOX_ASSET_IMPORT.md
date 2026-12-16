@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Document ID | EV-ART-012 |
-| Version | 0.3.0 |
-| Status | Active (Prompt 06.2). Owner imported the calibration block, Meadow Egg and Sproutling (FBX, 3D Importer); they are packaged as runtime templates. **Animations are not uploaded yet, so acceptance is partial** (§5.3) |
+| Version | 0.4.0 |
+| Status | Active (Prompt 06.2, completed 2026-12-16). Static, skinned and animation imports are accepted (§5.3); Idle/Walk play on the imported Sproutling in gameplay (§5.5) |
 | Last updated | 2026-12-15 |
 
 ## 1. Local Studio work vs cloud assets
@@ -146,10 +146,54 @@ Note: `Model:GetBoundingBox()` reported about 5.5 studs of height for these runt
 | Meadow Egg FBX through the 3D Importer | ✅ Accepted (06.2, §5.4) |
 | Sproutling skinned FBX through the 3D Importer (bones, weights) | ✅ Accepted (06.2, §5.4) |
 | GLB import through the 3D Importer | ⏳ Not run (optional) |
-| Idle/Walk as uploaded Animation assets, played on the imported skeleton | ⏳ **Not done**: no Animation asset exists yet (§6.2) |
-| Runtime animation playback in game code | ✅ Implemented (`CreatureAnimator`, Idle ↔ Walk). Only the fallback path (no clips) is verified in Studio; playback is unverified until the clips exist |
+| Idle/Walk as uploaded Animation assets, played on the imported skeleton | ✅ Accepted (2026-12-16, §5.5) |
+| Runtime animation playback in game code | ✅ Accepted: `CreatureAnimator` with the real clips (Idle ↔ Walk 0.2 s cross-fade, reduced motion) in follower and hatch reveal (§5.5) |
+| In-game reduced-motion toggle with the real clips | ⚠ Not exercised in a playtest (no in-game setting; would need the owner's Roblox Reduced Motion setting). The same code path was verified on the real controller and clips in Edit mode |
 
-**The pipeline is accepted for static and skinned models, not for animations.**
+**The pipeline is accepted for static models, skinned models and animations.**
+
+### 5.5 Animation acceptance (Prompt 06.2, 2026-12-16)
+
+**Assets** (owner-published from Studio; creator type User, the same account that owns the private experience 10788694227 and the meshes; `PreloadAsync` Success):
+
+| Slot | Asset id | Length | Loop | Motion on the imported skeleton |
+|---|---|---|---|---|
+| Idle | `140125951536232` | 2.000 s | yes | body bob up to 0.035 studs at 0.5 s; head sway up to 3.6°; feet still (0°) |
+| Walk | `96425174223682` | 1.000 s | yes | feet alternate up to 20° (right at 0.5 s, left at 0.0 s), body hop 0.117 studs |
+
+`75070291997757` is a **duplicate of Idle** (saved by mistake, verified by playback: 2.000 s, no foot motion). It is never referenced; the owner may archive it.
+
+**How the clips were made:**
+- `assets/blender/scripts/anim_rbxm/glb_clips.py` samples the Sproutling GLB clips at 30 fps in Roblox space.
+- `build_rbxm.luau` (Lune) writes one looping KeyframeSequence per clip to `exports/CRT-001_S1/Sproutling_{Idle,Walk}.rbxm`. The build is reproducible: a rebuild is byte-identical.
+- Check: the FBX clips re-imported in Blender match the GLB clips on every bone and frame (max 0.0001°).
+- The owner inserted the `.rbxm` files in Studio and used **Save to Roblox**. The temporary KeyframeSequences were removed after verification.
+
+**Open Cloud upload (not used):** the asset API accepts Animation `.rbxm`. After the owner enabled `asset:read`/`asset:write` and approved the upload folder, every Studio MCP Open Cloud request failed before reaching Roblox with `Header x-api-key has a value too long. Maximum length is 4480 characters.` No asset was created; the owner path was used instead.
+
+**Controller test (Edit mode, real `CreatureAnimator`, real ids):**
+- Idle weight 1.00.
+- Idle→Walk is a linear 0.2 s cross-fade: Idle/Walk 0.75/0.25, 0.50/0.50, 0.25/0.75, 0.00/1.00 at +0.05…0.20 s. Walk→Idle is the mirror.
+- Reduced motion while moving stays on Idle (foot swing 0°).
+- `destroy()` stops every track.
+
+**Gameplay (playtest, private experience place):**
+1. Collect 5 eggs.
+2. Hatch Puddlet and Emberpup: procedural, no tracks.
+3. Hatch Sproutling: the reveal plays Idle in a `WorldModel` (`SproutlingRevealIdleAnim`).
+4. Auto-equip. The follower is ×1.35 with 10 bones: standing plays Idle; moving plays Walk; stopping plays Idle; the fade was caught mid-way (Idle 0.25/Walk 0.75).
+5. Vine Call `Grow` on P-01, then `Reward claimed reward=RWD-P01` (coins 25 → 125).
+6. Leaf Swirl orbits `Root.Aura` at 2.16 studs while Walk plays (`CreaturesPanelAnimatedLeafSwirl`, `FollowerWalkAnim`).
+7. Character reset: the follower returns Imported, Idle/Walk switching and the aura are intact.
+
+No EggVerse errors.
+
+**Persistence:** after save (Roblox place version 7, private; not published) → close → reopen:
+- both ids still preload and play with the same lengths and motion;
+- templates intact;
+- no KeyframeSequence left in the place.
+
+The local `places/EggVerse-dev.rbxl` backup was not modified.
 
 ### 5.4 Owner imports measured in Studio (Prompt 06.2, 2026-12-15)
 
@@ -192,9 +236,13 @@ Do these in `places/EggVerse-dev.rbxl` with **File → Import 3D**, using World 
 
 The `.glb` variants of the egg and Sproutling are alternatives and do not need to be imported as well. Skip any you do not want uploaded.
 
-Rows 2 and 3 were done by the owner on 2026-12-15 (§5.4). Row 4 (animations) is still open.
+Rows 2 and 3 were done by the owner on 2026-12-15 (§5.4); row 4 (animations) on 2026-12-16 through the `.rbxm` route (§5.5).
 
-### 6.2 Animation upload: the remaining step (needs the owner)
+### 6.2 Animation upload (done 2026-12-16 by the owner, §5.5; the procedure for future clips)
+
+**Used for Sproutling:** build `.rbxm` with `assets/blender/scripts/anim_rbxm`. Then in Studio, right-click ServerStorage → **Insert from File…**, select the KeyframeSequence (check its Name), → **Save to Roblox…**. Verify each id by playback (length + motion) before recording it, because names can be wrong.
+
+Earlier options (kept for reference):
 
 Studio MCP cannot drive the Animation Editor's FBX import, which needs a native file dialog. Open Cloud can upload an Animation from an `.rbxm` file, but only with explicit owner authorization and the `asset:write` scope. Choose one:
 
@@ -216,7 +264,7 @@ Studio MCP cannot drive the Animation Editor's FBX import, which needs a native 
    - no scripts.
    
    Attachments are optional: missing ones are created from `AssetManifest.ATTACHMENT_OFFSETS`. Extra D-056 attachments can be placed using the manifest positions (Roblox space, relative to Root).
-3. Animations (rigged assets): import each `<Model>_<Clip>.fbx` with the Animation Editor / importer. This creates an Animation asset per clip. Record the ids in the manifest `roblox.animationAssetIds` and in `AssetManifest.luau` `animations` (slot → `rbxassetid://…`). Runtime playback of imported creature animations is **not implemented yet** (Prompt 07 scope): followers use procedural bob/hop.
+3. Animations (rigged assets): import each `<Model>_<Clip>.fbx` with the Animation Editor / importer. This creates an Animation asset per clip. Record the ids in the manifest `roblox.animationAssetIds` and in `AssetManifest.luau` `animations` (slot → `rbxassetid://…`). `CreatureAnimator` plays them (Idle/Walk). The specs require the runtime ids to equal the recorded ones.
 4. Record `roblox.modelAssetId`, `uploadedBy`, `uploadedOn` in the manifest. `tests/specs/AssetPipeline.spec.luau` then permits flipping the `AssetManifest.luau` entry to `source = "Imported"`.
 5. Playtest: collect → hatch → equip; confirm the model, scale and facing, and check the console for `[EggVerse] imported asset … missing` warnings.
 6. **Revert:** set `source = "Procedural"` (or remove the template). The procedural model returns with no data migration.
