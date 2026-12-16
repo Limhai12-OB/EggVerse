@@ -1,0 +1,74 @@
+{
+  "prototype": {
+    "triangles_evaluated": 848,
+    "height_studs": 2.36,
+    "width_studs": 1.318,
+    "depth_studs": 1.578,
+    "palette": {
+      "body": "#A8D879",
+      "belly": "#E9F6D6",
+      "leaf": "#438B59",
+      "feet": "#5DAA4F",
+      "ink": "#293D35"
+    }
+  },
+  "concept_A": {
+    "triangles_evaluated": 46288,
+    "height_studs": 2.313,
+    "width_studs": 1.68,
+    "depth_studs": 1.652,
+    "palette": {
+      "base": "#8CC663",
+      "body": "#A8D879",
+      "top": "#BCE38F",
+      "belly": "#EEF6DA",
+      "leaf": "#438B59",
+      "leafTip": "#62B05C",
+      "vein": "#CDEBAE",
+      "feet": "#5DAA4F",
+      "ink": "#293D35",
+      "blush": "#F3A69E"
+    }
+  },
+  "concept_B": {
+    "triangles_evaluated": 64336,
+    "height_studs": 2.3,
+    "width_studs": 2.083,
+    "depth_studs": 1.599,
+    "palette": {
+      "base": "#86C873",
+      "body": "#9FD98A",
+      "top": "#B8E8A2",
+      "belly": "#F2F8E4",
+      "leaf": "#3E8A5A",
+      "leafTip": "#6DBA66",
+      "vein": "#D6EFC0",
+      "feet": "#5BA65A",
+      "ink": "#2B3A35",
+      "blush": "#F4A9A0",
+      "accent": "#F29A86",
+      "accentTip": "#FFD3B8"
+    }
+  },
+  "concept_C": {
+    "triangles_evaluated": 69088,
+    "height_studs": 2.199,
+    "width_studs": 1.556,
+    "depth_studs": 1.71,
+    "palette": {
+      "base": "#78B85A",
+      "body": "#8FCB6B",
+      "top": "#A6DA80",
+      "belly": "#F4F1D9",
+      "leaf": "#3F8C4E",
+      "leafTip": "#7CC65F",
+      "vein": "#D3EDB4",
+      "feet": "#5E9E4A",
+      "ink": "#2A3830",
+      "blush": "#F0A48E",
+      "accent": "#FFF1D6",
+      "band": "#5DBB4F",
+      "freckle": "#F6D55C"
+    }
+  }
+}
